@@ -2,7 +2,7 @@
 name: brainstorm
 description: |
   Brainstorm a new idea or side project before any code exists. Two modes: startup mode (six forcing questions interrogating demand reality, status quo, narrowest wedge, observation, future-fit) and builder mode (design-thinking for side projects, hackathons, learning, open source). Saves a design doc, then (once approved and the architecture is concrete) optionally scaffolds a non-functional skeleton repo from it. Use when the user says "brainstorm this", "I have an idea", "help me think through this", "is this worth building", or describes a new product idea with no code yet. Proactively invoke (do not answer directly) when the user describes a new product concept or asks if something is worth building.
-model: claude-opus-4-8
+model: Codex-opus-4-8
 effort: xhigh
 ---
 

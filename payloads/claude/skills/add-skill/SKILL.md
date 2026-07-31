@@ -1,8 +1,8 @@
 ---
 name: add-skill
 description: |
-  Deliberately create a new Claude Code skill from a workflow or recurring pattern, with overlap protection, quality grading, and user-preference enforcement. Differs from /claudeception (which auto-extracts debugging discoveries) — this is user-initiated. Use when the user says "add a skill", "make a new skill", "create a skill for X", "turn this into a slash command", "I want a skill that does Y", or "let's codify this".
-model: claude-opus-4-8
+  Deliberately create a new Codex skill from a workflow or recurring pattern, with overlap protection, quality grading, and user-preference enforcement. Differs from /claudeception (which auto-extracts debugging discoveries) — this is user-initiated. Use when the user says "add a skill", "make a new skill", "create a skill for X", "turn this into a slash command", "I want a skill that does Y", or "let's codify this".
+model: Codex-opus-4-8
 effort: xhigh
 ---
 

@@ -8,7 +8,7 @@ description: |
   never arrive, (3) LLM-generated notification titles fail intermittently. Solution:
   encode non-latin-1 header values as RFC 2047 encoded-words (=?UTF-8?B?<base64>?=),
   which ntfy decodes natively. Message bodies are unaffected (sent as UTF-8 data).
-author: Claude Code
+author: Codex
 version: 1.0.0
 date: 2026-06-12
 ---

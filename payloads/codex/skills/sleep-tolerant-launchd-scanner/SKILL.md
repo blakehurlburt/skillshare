@@ -6,7 +6,7 @@ description: |
   logical reset window because the LaunchAgent scans too infrequently, the installed plist still
   has an old StartInterval, or the on-disk config and loaded plist are out of sync.
 author: Codex
-version: 1.0.0
+version: 1.0.1
 date: 2026-07-11
 ---
 

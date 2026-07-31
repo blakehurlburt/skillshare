@@ -2,7 +2,7 @@
 name: second-opinion
 description: |
   Get an independent second opinion from OpenAI Codex on code, a diff, or a design decision. Three modes — review (pass/fail diff review), challenge (adversarial: tries to break the code), consult (open-ended Q&A with session continuity). The "200 IQ autistic developer" second voice. Use when the user says "second opinion", "ask codex", "outside voice", "challenge this", "get another opinion", or wants an independent take from a different model. Voice aliases: "code x", "code ex".
-model: claude-opus-4-8
+model: Codex-opus-4-8
 effort: xhigh
 ---
 

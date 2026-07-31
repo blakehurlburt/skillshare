@@ -2,7 +2,7 @@
 name: make-pdf
 description: |
   Turn any markdown file into a publication-quality PDF — 1in margins, intelligent page breaks, page numbers, optional cover pages and clickable TOC, curly quotes and em dashes, diagonal DRAFT watermark. Not a draft artifact — a finished one. Use when the user says "make a PDF", "export to PDF", "turn this markdown into a PDF", "generate a document", or any voice variant ("pdf this markdown", "turn this into a pdf").
-model: claude-opus-4-6
+model: Codex-opus-4-6
 effort: medium
 ---
 

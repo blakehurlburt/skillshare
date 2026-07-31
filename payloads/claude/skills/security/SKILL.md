@@ -19,7 +19,7 @@ description: |
   - Just landed a feature touching auth, user data, payments, file upload, admin endpoints
 
   Covers infrastructure (secrets archaeology, dependency supply chain, CI/CD, LLM/AI security), OWASP Top 10, STRIDE threat modeling, AND concrete bug-bounty patterns (IDOR, hardcoded keys, missing authn/authz, weak admin endpoints, SQL injection, XSS, SSRF, exposed client-bundle secrets).
-model: claude-opus-4-8
+model: Codex-opus-4-8
 effort: xhigh
 context: fork
 ---

@@ -2,7 +2,7 @@
 name: review
 description: |
   Pre-landing PR review. Analyzes the diff against the base branch for SQL safety, LLM trust boundary violations, conditional side effects, and other structural issues that compile but break in production. Use when the user says "review this PR", "code review", "pre-landing review", "check my diff", "is this safe to merge". Proactively suggest when the user is about to merge or land code changes.
-model: claude-opus-4-8
+model: Codex-opus-4-8
 effort: xhigh
 disable-model-invocation: true
 ---

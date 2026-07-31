@@ -2,7 +2,7 @@
 name: investigate
 description: |
   Root-cause debugging methodology — four phases (investigate, analyze, hypothesize, implement) with the Iron Law: no fixes without identified root cause. Use when the user reports a bug, says "debug this", "fix this bug", "why is this broken", "investigate this error", or pastes a stack trace / error message / unexpected behavior ("it was working yesterday", "this used to work"). Proactively invoke (do not debug directly) when the user reports a 500 error, exception, regression, or troubleshoots why something stopped working.
-model: claude-opus-4-8
+model: Codex-opus-4-8
 effort: xhigh
 ---
 

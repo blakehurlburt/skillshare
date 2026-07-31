@@ -2,7 +2,7 @@
 name: autoplan
 description: |
   Auto-review pipeline — reads the full CEO, design, eng, and DX review skills from disk and runs them sequentially with auto-decisions using 6 decision principles. Surfaces taste calls (close approaches, borderline scope, codex disagreements) at a final approval gate. One command, fully-reviewed plan out. Use when the user has a plan file and wants the full review gauntlet without 15-30 intermediate questions — "auto review", "autoplan", "run all reviews", "review this plan automatically", "make the decisions for me".
-model: claude-opus-4-8
+model: Codex-opus-4-8
 effort: xhigh
 ---
 

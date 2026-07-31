@@ -5,7 +5,7 @@ description: |
   skill fails silently, (2) API returns "insufficient_quota" error, (3) getting 401
   authentication errors, (4) OPENAI_API_KEY not found warnings. Covers environment
   configuration, billing verification, and debugging API connection issues.
-author: Claude Code
+author: Codex
 version: 1.0.0
 date: 2026-06-01
 ---
