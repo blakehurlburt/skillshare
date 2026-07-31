@@ -1,157 +1,108 @@
-# Tailscale ACL example for the iOS QA daemon
+# Tailnet access for iOS QA
 
-The Mac-side daemon binds the Tailscale interface only when you pass
-`--tailnet`. By default the daemon is local-USB-only. This doc walks through
-the steps to expose your iPhone to remote agents safely so they can run iOS QA over the tailnet.
+Read this file only when the user requests remote QA. Local USB is the default.
+Opening tailnet access requires explicit authorization for the remote identity, the
+device, the app, and disclosure of screenshots, accessibility text, and approved
+state to that identity.
 
-## Threat model recap
+## Trust boundaries
 
-- **iOS app StateServer:** loopback-only always. Reachable from the Mac via
-  the CoreDevice IPv6 tunnel. Never directly bound to tailnet.
-- **Mac daemon:** owns the tailnet interface. Binds two listeners — loopback
-  (full surface, never forwarded) and tailnet (locked allowlist with
-  capability tiers).
-- **Auth:** Tailscale identity validation via the local `tailscaled` socket
-  (`/var/run/tailscale.sock` LocalAPI WhoIs). Allowlist file at
-  `~/.gstack/ios-qa-allowlist.json` is the single source of truth for who can
-  do what.
+- The in-app StateServer accepts loopback and CoreDevice tunnel peers. It is never
+  exposed directly to the tailnet.
+- The Mac daemon owns remote ingress. It opens a tailnet listener only when
+  `--tailnet` is requested and the `tailscaled` LocalAPI probe succeeds.
+- Bind the remote listener to the Mac's exact Tailscale address, never a wildcard.
+  Preserve the separate loopback listener for the local owner surface.
+- Tailscale WhoIs supplies the canonical caller identity. The daemon then applies
+  its local allowlist, token validation, route allowlist, and capability tier.
+- Failure to reach or parse WhoIs fails closed for remote access. It must not weaken
+  local or app-side authentication.
 
-## Step 1: Install and run Tailscale
+The canonical implementation lives in `../daemon/src/index.ts`,
+`tailscale-localapi.ts`, `allowlist.ts`, `auth-mint.ts`, `session-tokens.ts`, and
+`types.ts`. Read those files when exact arguments or route behavior matter.
 
-```bash
-brew install --cask tailscale
-# Login + start tailscaled, then verify:
-tailscale status
-```
+## Authorize the smallest remote session
 
-Confirm the daemon can read the LocalAPI socket:
+Before adding an identity, establish:
 
-```bash
-test -S /var/run/tailscale.sock && echo "socket present" || echo "MISSING"
-```
+- The user's authorization to expose this app and device remotely
+- The canonical WhoIs identity or tag, not a display name
+- The minimum tier: `observe`, `interact`, `mutate`, or `restore`
+- A short expiry appropriate to the task
+- The intended device UDID when minting a device-scoped token
+- Whether screenshots, accessibility text, state, recordings, and audit rows may
+  leave the host running the iPhone
 
-If missing, the daemon will refuse to open the tailnet listener (fail-closed).
+Do not auto-allowlist a caller. Use the owner-side CLI interface
+`gstack-ios-qa-mint grant|revoke|list`; inspect its current help or
+`../daemon/src/cli-mint.ts` for parameters. Grant only the approved identity and
+tier. Prefer an expiring entry and revoke it after the run.
 
-## Step 2: Set up the daemon's ACL
-
-The daemon needs to know which Tailscale identities are allowed to control
-which devices at which capability tier. The allowlist file is JSON:
+The allowlist is stored at `~/.gstack/ios-qa-allowlist.json` with mode `0600`. Its
+interface is:
 
 ```json
 {
   "version": 1,
   "entries": [
     {
-      "identity": "you@example.com",
-      "capabilities": ["restore"],
-      "expires_at": null,
-      "note": "Owner — full access"
-    },
-    {
-      "identity": "ci@example.com",
-      "capabilities": ["mutate"],
-      "expires_at": "2026-12-31T00:00:00Z",
-      "note": "CI runner — can write state but not full restore"
-    },
-    {
-      "identity": "tag:claude-readonly",
-      "capabilities": ["observe"],
-      "expires_at": null,
-      "note": "Agents that should only read"
+      "identity": "<canonical WhoIs identity>",
+      "capabilities": ["<highest approved tier>"],
+      "expires_at": "<ISO-8601 timestamp or null>",
+      "note": "<owner-visible purpose>"
     }
   ]
 }
 ```
 
-Identities are canonicalized via WhoIs:
+Capabilities are ordered. A higher tier implies lower-tier routes. The route map in
+`../daemon/src/types.ts` is authoritative. Do not widen it to work around a 403.
 
-- **User OAuth:** `user@example.com` (no `acct:`, no domain rewriting).
-- **Tagged nodes:** `tag:<tagname>` (lowercased).
-- **Node keys:** `node:<nodekey-hex>` (rare; use tags instead).
+## Open and constrain ingress
 
-Capability tiers are ordered: `observe` < `interact` < `mutate` < `restore`.
-Granting `restore` implies all lower tiers.
+Verify Tailscale is logged in and the daemon user can access its LocalAPI socket.
+Start the daemon with remote mode explicitly enabled and set the supported bind
+address to the Mac's Tailscale IP. Confirm the reported listener address is not
+`0.0.0.0`, `::`, a LAN address, or public interface.
 
-## Step 3: Mint a session token for a remote agent
+Use the tailnet's own ACL or grants as defense in depth: permit only the approved
+identity or tag to reach this Mac and daemon port. The network policy limits who can
+connect; the daemon capability tier still limits what an authenticated caller can
+do. Both layers must remain in force.
 
-You can let agents self-mint (if their identity is allowlisted) or you can
-mint server-side for them:
+An allowlisted caller may self-mint through `/auth/mint`; WhoIs identity replaces
+self-asserted identity. Session tokens are in-memory, default to one hour, and are
+hard-capped at 24 hours by the token store. Ask for the lowest tier required by the
+next action and include the approved device UDID when available. Never transmit a
+token in chat, logs, screenshots, source files, or a committed artifact.
 
-```bash
-# Server-side mint (owner-only, runs locally on the Mac with the device):
-gstack-ios-qa-mint --remote ci@example.com --capability mutate --ttl 1h
+## Observe, audit, and revoke
 
-# Self-service mint (agent over tailnet):
-curl -X POST http://<mac-tailnet-ip>:9999/auth/mint \
-  -H "Content-Type: application/json" \
-  -d '{"capability": "interact"}'
-# → {"session_token": "...", "expires_at": "...", "capability": "interact"}
-```
+Remote non-observe actions write to
+`~/.gstack/security/ios-qa-audit.jsonl`. Rejected attempts write hashed identity
+material to `~/.gstack/security/attempts.jsonl`. Review these when authorization or
+rate limiting behaves unexpectedly, but redact them before sharing.
 
-## Step 4: Tighten the Tailscale ACL (defense in depth)
+At handoff:
 
-The daemon's allowlist is the primary access control. Belt-and-suspenders:
-restrict the tailnet ACL to limit who can even *reach* the daemon port.
+1. Release any active device lock.
+2. Revoke the session token and owner allowlist grant.
+3. Stop the tailnet listener unless the user explicitly requests continued access.
+4. Confirm no wildcard or stale listener remains.
+5. Retain only the audit evidence the user needs.
 
-```jsonc
-// In your tailscale admin console:
-{
-  "acls": [
-    // Allow CI runner to reach the iOS QA Mac on port 9999 only.
-    {
-      "action": "accept",
-      "src": ["ci@example.com"],
-      "dst": ["ios-qa-mac:9999"]
-    },
-    // Tagged Claude agents — observe tier only (enforced by daemon, not ACL).
-    {
-      "action": "accept",
-      "src": ["tag:claude-readonly"],
-      "dst": ["ios-qa-mac:9999"]
-    },
-    // Default deny.
-    {
-      "action": "drop",
-      "src": ["*"],
-      "dst": ["ios-qa-mac:9999"]
-    }
-  ]
-}
-```
+## Failure diagnosis
 
-## Step 5: Audit trail
+| Symptom | Check |
+|---|---|
+| Tailnet listener refuses to open | LocalAPI socket presence, daemon-user permissions, WhoIs parse, and exact bind address |
+| `identity_not_allowed` | Canonical WhoIs identity, allowlist spelling, and expiry |
+| `capability_insufficient` | Requested route tier versus the explicitly granted tier |
+| `rate_limited` | Repeated minting; reuse one valid session or wait for the window |
+| `invalid_token` or `expired_token` | Token lifecycle; mint a fresh least-capability token without exposing it |
+| `device_not_connected` | Authorized UDID, USB pairing, app launch, and CoreDevice tunnel health |
+| `schema_mismatch` on restore | Discard the snapshot and capture one from the current accessor hash |
 
-Every authenticated mutating request through the tailnet listener writes a
-row to `~/.gstack/security/ios-qa-audit.jsonl`:
-
-```jsonl
-{"ts":"2026-05-18T14:23:00Z","identity":"ci@example.com","device_udid":"00008101-XXXX","endpoint":"/tap","session_id":"abc...","capability":"interact","request_id":"req_001","status":200}
-```
-
-Rejections (no token, expired token, capability-insufficient, identity not
-allowlisted, rate limit hit) write to `~/.gstack/security/attempts.jsonl`.
-
-## Rate limits
-
-- `/auth/mint`: 10 mints / 60s per identity. 11th returns 429.
-- Per-tailnet-request body: 1MB hard cap (413 above).
-- Screenshot response: 10MB hard cap (500 above with sanitized error).
-
-## Token lifetime
-
-- Daemon-minted session tokens: default 1h TTL, max 24h via
-  `--tailnet-session-ttl`.
-- Refreshable via `POST /session/heartbeat` (extends by `ttl_seconds`, capped
-  at the original max).
-- Boot token (between iOS app launch and daemon rotation): ~5s lifetime —
-  daemon rotates immediately on first scrape.
-
-## Failure modes
-
-| Symptom | Cause | Action |
-|---|---|---|
-| Daemon refuses to open tailnet listener | `/var/run/tailscale.sock` missing or permission-denied | Install Tailscale; verify `tailscale status` works as the user running daemon |
-| `403 identity_not_allowed` | identity missing from allowlist | Owner mint: `gstack-ios-qa-mint --remote <identity>` |
-| `403 capability_insufficient` | token tier below endpoint requirement | Owner mint with higher `--capability` tier |
-| `429 rate_limited` | >10 mints/min from one identity | Wait 60s; investigate why the agent is re-minting so often |
-| `409 schema_mismatch` on `/state/restore` | snapshot from older app build | Discard the snapshot; re-capture from current app build |
+Do not respond to a remote authorization failure by disabling WhoIs, broadening the
+bind address, sharing a local token, granting `restore`, or exposing the app server.

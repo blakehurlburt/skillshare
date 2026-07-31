@@ -1,134 +1,113 @@
 ---
 name: make-pdf
 description: |
-  Turn any markdown file into a publication-quality PDF — 1in margins, intelligent page breaks, page numbers, optional cover pages and clickable TOC, curly quotes and em dashes, diagonal DRAFT watermark. Not a draft artifact — a finished one. Use when the user says "make a PDF", "export to PDF", "turn this markdown into a PDF", "generate a document", or any voice variant ("pdf this markdown", "turn this into a pdf").
+  Turn Markdown into a publication-quality PDF with intentional layout, optional cover and TOC, accessible tagging, bookmarks, page numbers, and watermarks. Use for requests to make, export, render, or format Markdown as PDF.
 model: Codex-opus-4-6
 effort: medium
 ---
 
 # make-pdf
 
-## Activate shared preamble (once per session)
+## Shared preamble
 
-If you haven't already this session: set `SKILL_NAME=make-pdf` and read `~/.codex/skills/_shared/preamble.md`, then execute its bash block and follow its directives. Skip if already done.
+If it has not been loaded this session, set `SKILL_NAME=make-pdf`, read
+`~/.codex/skills/_shared/preamble.md`, execute its per-skill bash block, and follow its
+directives.
 
-## SETUP — verify the binary before any make-pdf command
+## Resolve the renderer
+
+Resolve the executable once before using this skill:
 
 ```bash
-_ROOT=$(git rev-parse --show-toplevel 2>/dev/null)
-P=""
-[ -n "$MAKE_PDF_BIN" ] && [ -x "$MAKE_PDF_BIN" ] && P="$MAKE_PDF_BIN"
-[ -z "$P" ] && [ -n "$_ROOT" ] && [ -x "$HOME/.skillshare/runtime/gstack/make-pdf/dist/pdf" ] && P="$HOME/.skillshare/runtime/gstack/make-pdf/dist/pdf"
-[ -z "$P" ] && P="$HOME/.skillshare/runtime/gstack/make-pdf/dist/pdf"
-if [ -x "$P" ]; then
-  echo "MAKE_PDF_READY: $P"
-  export P
+make_pdf_repo_root=$(git rev-parse --show-toplevel 2>/dev/null || true)
+make_pdf_command=""
+[ -n "$MAKE_PDF_BIN" ] && [ -x "$MAKE_PDF_BIN" ] && make_pdf_command="$MAKE_PDF_BIN"
+[ -z "$make_pdf_command" ] && [ -n "$make_pdf_repo_root" ] && \
+  [ -x "$make_pdf_repo_root/.skillshare/runtime/gstack/make-pdf/dist/pdf" ] && \
+  make_pdf_command="$make_pdf_repo_root/.skillshare/runtime/gstack/make-pdf/dist/pdf"
+[ -z "$make_pdf_command" ] && \
+  [ -x "$HOME/.skillshare/runtime/gstack/make-pdf/dist/pdf" ] && \
+  make_pdf_command="$HOME/.skillshare/runtime/gstack/make-pdf/dist/pdf"
+
+if [ -z "$make_pdf_command" ]; then
+  echo "MAKE_PDF_NOT_AVAILABLE"
 else
-  echo "MAKE_PDF_NOT_AVAILABLE (run '~/.skillshare/runtime/gstack/build-shareable.sh')"
+  export MAKE_PDF_COMMAND="$make_pdf_command"
+  echo "MAKE_PDF_READY: $MAKE_PDF_COMMAND"
 fi
 ```
 
-If `MAKE_PDF_NOT_AVAILABLE`: tell the user the binary isn't built. Have them run `~/.skillshare/runtime/gstack/build-shareable.sh`, then retry.
+If unavailable, stop and tell the user to run `./setup` in
+`~/.skillshare/runtime/gstack/`, then retry. Do not silently substitute another renderer.
 
-If `MAKE_PDF_READY`: `$P` is the binary path. Use `$P` (not an explicit path) for the rest of the skill.
+## Render workflow
 
-## Core commands
+1. Read the source and formatting request. Confirm the input is a regular Markdown file; preserve
+   its content unless editing was also requested.
+2. Choose the output and layout. User choices win; otherwise keep defaults and add only options
+   that benefit this document.
+3. Render, capture the output path from stdout, and check the exit status.
+4. Verify content and appearance. Adjust the Markdown or options as appropriate and repeat until
+   the PDF is ready to share.
 
-- `$P generate <input.md> [output.pdf]` — render markdown to PDF (80% use case)
-- `$P generate --cover --toc essay.md out.pdf` — full publication layout
-- `$P generate --watermark DRAFT memo.md draft.pdf` — diagonal DRAFT watermark
-- `$P preview <input.md>` — render HTML and open in browser (fast iteration)
-- `$P setup` — verify browse + Chromium + pdftotext, run smoke test
-- `$P --help` — full flag reference
+The primary interface is:
 
-Output contract:
-- `stdout`: ONLY the output path on success, one line
-- `stderr`: progress unless `--quiet`
-- Exit 0 success / 1 bad args / 2 render error / 3 Paged.js timeout / 4 browse unavailable
-
-## Core patterns
-
-### 80% case — memo/letter
-
-```bash
-$P generate letter.md                 # writes /tmp/letter.pdf
-$P generate letter.md letter.pdf      # explicit output path
+```text
+$MAKE_PDF_COMMAND generate <input.md> [output.pdf] [options]
 ```
 
-### Publication mode — cover + TOC + chapter breaks
+Use `preview <input.md> [options]` when HTML iteration will save time. Run `$MAKE_PDF_COMMAND` with
+no arguments for its summarized interface.
 
-```bash
-$P generate --cover --toc --author "Blake Hurlburt" --title "On Horizons" \
-  essay.md essay.pdf
-```
+### Layout judgment
 
-Each top-level H1 starts a new page. Disable with `--no-chapter-breaks`.
+Defaults are Letter paper, 1-inch margins, page numbers, accessible tagging, bookmarks, H1 chapter
+breaks, and a `CONFIDENTIAL` footer. Keep them only when they suit the document.
 
-### Draft watermark
+- Add `--cover` for a distinct title page and set supplied `--title`, `--author`, and `--date`.
+  Fix metadata values when reproducibility matters.
+- Add `--toc` when a substantial, well-headed document benefits from navigation.
+- Use `--no-chapter-breaks` when multiple H1 headings should flow continuously.
+- Use `--no-confidential` for public or brand-free documents. Add a watermark only when requested
+  or appropriate to the document's status.
+- Adjust size and margins for locale and content while preserving readability and print safety.
+- Network access is off by default. Before `--allow-network`, inspect image URLs and confirm those
+  remote assets belong in the output. Keeping it off improves privacy and reproducibility.
 
-```bash
-$P generate --watermark DRAFT memo.md draft.pdf
-```
+With no output argument, the renderer writes `/tmp/<input-stem>.pdf`. For a deliverable, prefer an
+explicit, quoted `.pdf` path. Never overwrite the source; do not replace an existing PDF unless
+that intent is clear.
 
-### Fast iteration
+## Verification
 
-```bash
-$P preview essay.md
-```
+Treat generation and verification as one task.
 
-Renders HTML with print CSS and opens in browser. Refresh as you edit.
+- Confirm the PDF exists, is non-empty, opens, and has plausible pages and metadata.
+- With `pdftotext` when available, check the title, representative body and ending, plus lists,
+  tables, links, and code. Look for missing, duplicated, truncated, or fragmented text.
+- Rasterize and inspect every page of a short document. For a long one, inspect its boundaries,
+  cover and TOC, section transitions, and dense or unusual pages; expand if defects appear.
+- Look for clipping, overlap, blank pages, bad breaks, orphaned headings, unreadable content, and
+  header, footer, watermark, or page-number collisions.
+- Verify links, TOC, outlines, tagging, and exact metadata directly when they matter.
 
-### Brand-free (no CONFIDENTIAL footer)
+For deterministic output, use unchanged source, explicit options, fixed metadata, and no network
+unless required. Do not hand-edit the PDF.
 
-```bash
-$P generate --no-confidential memo.md memo.pdf
-```
+## Failures
 
-## Common flags
+Success writes only the output path to stdout; progress and errors go to stderr. Exit codes are
+`0` success, `1` bad arguments, `2` render error, `3` Paged.js timeout, and `4` browse unavailable.
 
-```
-Page layout:
-  --margins <dim>            1in (default) | 72pt | 2.54cm | 25mm
-  --page-size letter|a4|legal
+Read stderr first. Run `$MAKE_PDF_COMMAND setup` for browser, Chromium, or text-extraction failures.
+For a TOC timeout, check headings and remove the TOC only if optional. External images require
+reviewed network access. On Linux, missing Helvetica/Arial metrics calls for `fonts-liberation`.
+Custom footer and page-number footer are mutually exclusive.
 
-Structure:
-  --cover                    Cover page (title, author, date)
-  --toc                      Clickable TOC with page numbers
-  --no-chapter-breaks        Don't start a new page at every H1
+After recovery, reverify. If rendering remains unavailable, report the exact failure and leave the
+source untouched.
 
-Branding:
-  --watermark <text>         Diagonal watermark ("DRAFT", "CONFIDENTIAL")
-  --header-template <html>   Custom running header
-  --footer-template <html>   Custom footer (mutex with --page-numbers)
-  --no-confidential          Suppress the CONFIDENTIAL right-footer
+## Completion
 
-Output:
-  --page-numbers             "N of M" footer (default on)
-  --tagged                   Accessible PDF (default on)
-  --outline                  PDF bookmarks from headings (default on)
-  --quiet                    Suppress progress on stderr
-  --verbose                  Per-stage timings
-
-Network:
-  --allow-network            Fetch external images (off by default)
-
-Metadata:
-  --title "..."              Document title (defaults to first H1)
-  --author "..."             Author for cover + PDF metadata
-  --date "..."               Date for cover (defaults to today)
-```
-
-## Debugging
-
-- Output blank → check browse daemon: `$B status`
-- Fragmented text on copy-paste → highlight.js. Retry with `--no-syntax`, or remove fenced code blocks
-- Paged.js timeout → probably no headings. Drop `--toc`
-- External image missing → add `--allow-network` (gives the markdown permission to fetch its image URLs)
-- PDF too tall/wide → `--page-size a4` or `--margins 0.75in`
-- Linux only: install `fonts-liberation` for correct Helvetica/Arial fallback
-
-## Output capture
-
-```bash
-PDF=$($P generate letter.md)   # then use $PDF
-```
+Return the final PDF path, summarize consequential layout choices, and state what content and
+visual checks passed. Mention any intentionally omitted feature or unresolved limitation.

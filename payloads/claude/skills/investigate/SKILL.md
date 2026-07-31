@@ -1,265 +1,78 @@
 ---
 name: investigate
 description: |
-  Root-cause debugging methodology — four phases (investigate, analyze, hypothesize, implement) with the Iron Law: no fixes without identified root cause. Use when the user reports a bug, says "debug this", "fix this bug", "why is this broken", "investigate this error", or pastes a stack trace / error message / unexpected behavior ("it was working yesterday", "this used to work"). Proactively invoke (do not debug directly) when the user reports a 500 error, exception, regression, or troubleshoots why something stopped working.
-model: Codex-opus-4-8
-effort: xhigh
+  Diagnose software defects through evidence-led root-cause analysis, then implement and verify a fix only when the user asks for one. Use for bug reports, unexpected behavior, exceptions, stack traces, regressions, 500 errors, intermittent failures, and questions about why something stopped working.
 ---
 
-# investigate
+# Investigate
 
-## Activate shared preamble (once per session)
+## Activate the shared preamble
 
-If you haven't already this session: set `SKILL_NAME=investigate` and read `~/.claude/skills/_shared/preamble.md`, then execute its bash block and follow its directives. Skip if already done.
+If it has not been loaded this session, set `SKILL_NAME=investigate`, read `~/.claude/skills/_shared/preamble.md`, run its per-skill block, and follow its directives.
 
-## Iron Law
+## Contract
 
-**NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST.**
+Find the causal mechanism before changing behavior. A nearby defect, suspicious diff, or familiar pattern is not a root cause unless it explains the reported symptom and survives a discriminating check.
 
-Fixing symptoms creates whack-a-mole debugging. Every fix that doesn't address root cause makes the next bug harder to find. Find the root cause, then fix it.
+Honor the user's requested scope:
 
----
+- For diagnosis, explanation, review, or status, inspect and report without editing code or creating instrumentation.
+- For a requested fix, investigate first, then implement only after the evidence supports a root cause.
+- Do not expand into adjacent cleanup or refactoring. Ask before actions that need new authority, such as mutating production data, restarting shared services, deploying instrumentation, or changing systems outside the stated scope.
 
+## Investigation state
 
+Maintain a compact evidence ledger, using whatever medium fits the task:
 
-## Phase 1: Root Cause Investigation
+- **Symptom and baseline:** observed behavior, expected behavior, environment, frequency, and known-good state.
+- **Evidence:** exact observation and its source. Keep facts separate from interpretation.
+- **Hypothesis:** a causal mechanism, not just a suspect file or component.
+- **Prediction:** what should be observable if the hypothesis is true.
+- **Probe and result:** the least disruptive check that can distinguish this hypothesis from alternatives; record whether it supports, contradicts, or leaves the hypothesis unresolved.
+- **Confidence and uncertainty:** what is established, what is inferred, and what evidence is still missing.
 
-Gather context before forming any hypothesis.
+Update this state as evidence arrives instead of accumulating an unranked list of possibilities.
 
-1. **Collect symptoms:** Read the error messages, stack traces, and reproduction steps. If the user hasn't provided enough context, ask ONE question at a time via AskUserQuestion.
+## Workflow
 
-2. **Read the code:** Trace the code path from the symptom back to potential causes. Use Grep to find all references, Read to understand the logic.
+### Establish the failure
 
-3. **Check recent changes:**
-   ```bash
-   git log --oneline -20 -- <affected-files>
-   ```
-   Was this working before? What changed? A regression means the root cause is in the diff.
+Clarify the smallest set of missing facts that would change the investigation. Inspect the actual error, stack, affected path, inputs, environment, and recent change window as relevant.
 
-4. **Reproduce:** Can you trigger the bug deterministically? If not, gather more evidence before proceeding.
+Reproduce the original symptom with the smallest faithful case before implementing a fix. Capture a failing baseline. When an exact reproduction is unavailable, seek the closest high-fidelity evidence: a focused failing test, runtime trace, persisted state, effective configuration, or another artifact that exposes the causal mechanism. Do not turn inability to reproduce into permission to guess.
 
-5. **Check investigation history:** Search prior learnings for investigations on the same files. Recurring bugs in the same area are an architectural smell. If prior investigations exist, note patterns and check if the root cause was structural.
+Trace data and control flow from the observed failure toward its inputs and state changes. Read enough surrounding code to understand contracts and boundaries. Use history, project notes, dependency documentation, or external research when they can answer a live question; do not perform them as ceremony. Sanitize proprietary data, credentials, identifiers, paths, queries, and infrastructure details before external search.
 
-## Prior Learnings
+For intermittent, environment-specific, integration, state, dependency, performance, or production-only failures, read [references/field-guide.md](references/field-guide.md) and load only the relevant section.
 
-Search for relevant learnings from previous sessions:
+### Test hypotheses
 
-```bash
-_CROSS_PROJ=$(~/.skillshare/runtime/gstack/bin/gstack-config get cross_project_learnings 2>/dev/null || echo "unset")
-echo "CROSS_PROJECT: $_CROSS_PROJ"
-if [ "$_CROSS_PROJ" = "true" ]; then
-  ~/.skillshare/runtime/gstack/bin/gstack-learnings-search --limit 10 --query "debug investigation root cause hypothesis bug fix" --cross-project 2>/dev/null || true
-else
-  ~/.skillshare/runtime/gstack/bin/gstack-learnings-search --limit 10 --query "debug investigation root cause hypothesis bug fix" 2>/dev/null || true
-fi
-```
+Form one strong hypothesis or a small ranked set. For each, state the mechanism and a falsifiable prediction, then choose the cheapest safe probe with the best power to distinguish competing explanations. Prefer existing observations and reversible diagnostics; add temporary instrumentation only when the user's scope permits edits.
 
-If `CROSS_PROJECT` is `unset` (first time): Use AskUserQuestion:
+Treat an inconclusive result as inconclusive. Discard contradicted hypotheses and revise the causal model rather than patching around them. If several reasonable hypotheses fail, revisit the symptom boundary, assumptions, and architecture before continuing. Report the missing evidence or access plainly when further progress depends on it.
 
-> gstack can search learnings from your other projects on this machine to find
-> patterns that might apply here. This stays local (no data leaves your machine).
-> Recommended for solo developers. Skip if you work on multiple client codebases
-> where cross-contamination would be a concern.
+### Conclude the diagnosis
 
-Options:
-- A) Enable cross-project learnings (recommended)
-- B) Keep learnings project-scoped only
+Call a root cause confirmed only when evidence connects the mechanism to the symptom and meaningfully separates it from plausible alternatives. Explain where the failure originates, how it propagates, and why it appeared under the reported conditions. Label a best-supported but incomplete explanation as likely, with its remaining uncertainty.
 
-If A: run `~/.skillshare/runtime/gstack/bin/gstack-config set cross_project_learnings true`
-If B: run `~/.skillshare/runtime/gstack/bin/gstack-config set cross_project_learnings false`
+For a diagnosis-only request, stop here and report the evidence. Do not implement a fix implicitly.
 
-Then re-run the search with the appropriate flag.
+### Implement when requested
 
-If learnings are found, incorporate them into your analysis. When a review finding
-matches a past learning, display:
+Make the smallest coherent change that removes the causal mechanism and matches the surrounding code. Preserve unrelated user work and avoid opportunistic refactors.
 
-**"Prior learning applied: [key] (confidence N/10, from [date])"**
+Add or strengthen a regression check that demonstrates the failure without the fix and succeeds with it. Run verification proportionate to the affected surface, including the focused check and the original reproduction; broaden to integration or full-suite tests when the risk and project shape warrant it. Remove temporary diagnostics unless retaining them is an intentional, scoped part of the solution.
 
-This makes the compounding visible. The user should see that gstack is getting
-smarter on their codebase over time.
+If implementation reveals a materially larger root cause or blast radius, pause and explain the new evidence before expanding the change.
 
-Output: **"Root cause hypothesis: ..."** — a specific, testable claim about what is wrong and why.
+## Report
 
-### Refresh learnings for the hypothesis you just named
+Lead with the outcome, then state:
 
-The top-of-skill learnings pull above is keyed to "debug investigation" broadly. Now that you have a specific hypothesis, re-pull learnings keyed to that hypothesis so prior fixes for the same problem-shape surface.
+- the symptom and root cause, or the best-supported hypothesis and confidence;
+- the decisive evidence and rejected alternatives that matter;
+- any change made, with precise file references;
+- the original reproduction and regression verification results;
+- residual uncertainty, operational follow-up, or the exact blocker.
 
-Pick ONE keyword from the hypothesis. The keyword should be a noun: the failing component name, the basename of the file you suspect (without extension), or the bug noun. The keyword MUST be alphanumeric or hyphen only — no quotes, slashes, dots, colons, or whitespace. If your candidate has any of those, simplify to just the alphanumeric stem.
-
-Worked examples (investigate-specific): good keywords are `auth-cookie`, `session-expiry`, `redirect-loop`. Bad: `auth.ts:47`, `fix the auth bug`, `<hypothesis-keyword>`.
-
-```bash
-~/.skillshare/runtime/gstack/bin/gstack-learnings-search --query "<your-keyword>" --limit 5 2>/dev/null || true
-```
-
-If any learnings come back, name which one applies to your investigation in one sentence. If none come back, continue without reference — the absence of a matching prior learning is itself useful information.
-
----
-
-## Scope Lock
-
-After forming your root cause hypothesis, lock edits to the affected module to prevent scope creep.
-
-```bash
-_FREEZE_SCRIPT="${CLAUDE_SKILL_DIR}/../freeze/bin/check-freeze.sh"
-[ -x "$_FREEZE_SCRIPT" ] || _FREEZE_SCRIPT="${CLAUDE_SKILL_DIR}/../gstack-freeze/bin/check-freeze.sh"
-[ -x "$_FREEZE_SCRIPT" ] && echo "FREEZE_AVAILABLE" || echo "FREEZE_UNAVAILABLE"
-```
-
-**If FREEZE_AVAILABLE:** Identify the narrowest directory containing the affected files. Write it to the freeze state file:
-
-```bash
-eval "$(~/.skillshare/runtime/gstack/bin/gstack-paths)"
-STATE_DIR="$GSTACK_STATE_ROOT"
-mkdir -p "$STATE_DIR"
-echo "<detected-directory>/" > "$STATE_DIR/freeze-dir.txt"
-echo "Debug scope locked to: <detected-directory>/"
-```
-
-Substitute `<detected-directory>` with the actual directory path (e.g., `src/auth/`). Tell the user: "Edits restricted to `<dir>/` for this debug session. This prevents changes to unrelated code. Run `/unfreeze` to remove the restriction."
-
-If the bug spans the entire repo or the scope is genuinely unclear, skip the lock and note why.
-
-**If FREEZE_UNAVAILABLE:** Skip scope lock. Edits are unrestricted.
-
----
-
-## Phase 2: Pattern Analysis
-
-Check if this bug matches a known pattern:
-
-| Pattern | Signature | Where to look |
-|---------|-----------|---------------|
-| Race condition | Intermittent, timing-dependent | Concurrent access to shared state |
-| Nil/null propagation | NoMethodError, TypeError | Missing guards on optional values |
-| State corruption | Inconsistent data, partial updates | Transactions, callbacks, hooks |
-| Integration failure | Timeout, unexpected response | External API calls, service boundaries |
-| Configuration drift | Works locally, fails in staging/prod | Env vars, feature flags, DB state |
-| Stale cache | Shows old data, fixes on cache clear | Redis, CDN, browser cache, Turbo |
-
-Also check:
-- `TODOS.md` for related known issues
-- `git log` for prior fixes in the same area — **recurring bugs in the same files are an architectural smell**, not a coincidence
-
-**External pattern search:** If the bug doesn't match a known pattern above, WebSearch for:
-- "{framework} {generic error type}" — **sanitize first:** strip hostnames, IPs, file paths, SQL, customer data. Search the error category, not the raw message.
-- "{library} {component} known issues"
-
-If WebSearch is unavailable, skip this search and proceed with hypothesis testing. If a documented solution or known dependency bug surfaces, present it as a candidate hypothesis in Phase 3.
-
----
-
-## Phase 3: Hypothesis Testing
-
-Before writing ANY fix, verify your hypothesis.
-
-1. **Confirm the hypothesis:** Add a temporary log statement, assertion, or debug output at the suspected root cause. Run the reproduction. Does the evidence match?
-
-2. **If the hypothesis is wrong:** Before forming the next hypothesis, consider searching for the error. **Sanitize first** — strip hostnames, IPs, file paths, SQL fragments, customer identifiers, and any internal/proprietary data from the error message. Search only the generic error type and framework context: "{component} {sanitized error type} {framework version}". If the error message is too specific to sanitize safely, skip the search. If WebSearch is unavailable, skip and proceed. Then return to Phase 1. Gather more evidence. Do not guess.
-
-3. **3-strike rule:** If 3 hypotheses fail, **STOP**. Use AskUserQuestion:
-   ```
-   3 hypotheses tested, none match. This may be an architectural issue
-   rather than a simple bug.
-
-   A) Continue investigating — I have a new hypothesis: [describe]
-   B) Escalate for human review — this needs someone who knows the system
-   C) Add logging and wait — instrument the area and catch it next time
-   ```
-
-**Red flags** — if you see any of these, slow down:
-- "Quick fix for now" — there is no "for now." Fix it right or escalate.
-- Proposing a fix before tracing data flow — you're guessing.
-- Each fix reveals a new problem elsewhere — wrong layer, not wrong code.
-
----
-
-## Phase 4: Implementation
-
-Once root cause is confirmed:
-
-1. **Fix the root cause, not the symptom.** The smallest change that eliminates the actual problem.
-
-2. **Minimal diff:** Fewest files touched, fewest lines changed. Resist the urge to refactor adjacent code.
-
-3. **Write a regression test** that:
-   - **Fails** without the fix (proves the test is meaningful)
-   - **Passes** with the fix (proves the fix works)
-
-4. **Run the full test suite.** Paste the output. No regressions allowed.
-
-5. **If the fix touches >5 files:** Use AskUserQuestion to flag the blast radius:
-   ```
-   This fix touches N files. That's a large blast radius for a bug fix.
-   A) Proceed — the root cause genuinely spans these files
-   B) Split — fix the critical path now, defer the rest
-   C) Rethink — maybe there's a more targeted approach
-   ```
-
----
-
-## Phase 5: Verification & Report
-
-**Fresh verification:** Reproduce the original bug scenario and confirm it's fixed. This is not optional.
-
-Run the test suite and paste the output.
-
-Output a structured debug report:
-```
-DEBUG REPORT
-════════════════════════════════════════
-Symptom:         [what the user observed]
-Root cause:      [what was actually wrong]
-Fix:             [what was changed, with file:line references]
-Evidence:        [test output, reproduction attempt showing fix works]
-Regression test: [file:line of the new test]
-Related:         [TODOS.md items, prior bugs in same area, architectural notes]
-Status:          DONE | DONE_WITH_CONCERNS | BLOCKED
-════════════════════════════════════════
-```
-
-Log the investigation as a learning for future sessions. Use `type: "investigation"` and include the affected files so future investigations on the same area can find this:
-
-```bash
-~/.skillshare/runtime/gstack/bin/gstack-learnings-log '{"skill":"investigate","type":"investigation","key":"ROOT_CAUSE_KEY","insight":"ROOT_CAUSE_SUMMARY","confidence":9,"source":"observed","files":["affected/file1.ts","affected/file2.ts"]}'
-```
-
-## Capture Learnings
-
-If you discovered a non-obvious pattern, pitfall, or architectural insight during
-this session, log it for future sessions:
-
-```bash
-~/.skillshare/runtime/gstack/bin/gstack-learnings-log '{"skill":"investigate","type":"TYPE","key":"SHORT_KEY","insight":"DESCRIPTION","confidence":N,"source":"SOURCE","files":["path/to/relevant/file"]}'
-```
-
-**Types:** `pattern` (reusable approach), `pitfall` (what NOT to do), `preference`
-(user stated), `architecture` (structural decision), `tool` (library/framework insight),
-`operational` (project environment/CLI/workflow knowledge).
-
-**Sources:** `observed` (you found this in the code), `user-stated` (user told you),
-`inferred` (AI deduction), `cross-model` (both Claude and Codex agree).
-
-**Confidence:** 1-10. Be honest. An observed pattern you verified in the code is 8-9.
-An inference you're not sure about is 4-5. A user preference they explicitly stated is 10.
-
-**files:** Include the specific file paths this learning references. This enables
-staleness detection: if those files are later deleted, the learning can be flagged.
-
-**Only log genuine discoveries.** Don't log obvious things. Don't log things the user
-already knows. A good test: would this insight save time in a future session? If yes, log it.
-
-
-
----
-
-## Important Rules
-
-- **3+ failed fix attempts → STOP and question the architecture.** Wrong architecture, not failed hypothesis.
-- **Never apply a fix you cannot verify.** If you can't reproduce and confirm, don't ship it.
-- **Never say "this should fix it."** Verify and prove it. Run the tests.
-- **If fix touches >5 files → AskUserQuestion** about blast radius before proceeding.
-- **Completion status:**
-  - DONE — root cause found, fix applied, regression test written, all tests pass
-  - DONE_WITH_CONCERNS — fixed but cannot fully verify (e.g., intermittent bug, requires staging)
-  - BLOCKED — root cause unclear after investigation, escalated
+Use the completion status from the shared preamble. Never claim a fix is verified when the original failure or an equivalent regression check could not be exercised.

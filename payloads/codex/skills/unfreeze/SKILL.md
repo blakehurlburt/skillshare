@@ -1,7 +1,7 @@
 ---
 name: unfreeze
 version: 0.1.0
-description: Clear the freeze boundary set by /freeze, allowing edits to all directories again. (gstack)
+description: Clear the active /freeze or /guard edit boundary without disabling their session hooks. (gstack)
 triggers:
   - unfreeze edits
   - unlock all directories
@@ -9,40 +9,45 @@ triggers:
 allowed-tools:
   - Bash
   - Read
+sensitive: true
 ---
 <!-- AUTO-GENERATED from SKILL.md.tmpl — do not edit directly -->
 <!-- Regenerate: bun run gen:skill-docs -->
 
+# /unfreeze — Clear the Edit Boundary
 
-## When to invoke this skill
+Remove only the persisted edit boundary, then verify that it is gone. Do not
+remove the state directory or any hooks.
 
-Use when you want to widen edit scope without ending the session.
-Use when asked to "unfreeze", "unlock edits", "remove freeze", or
-"allow all edits".
-
-# /unfreeze — Clear Freeze Boundary
-
-Remove the edit restriction set by `/freeze`, allowing edits to all directories.
-
-```bash
-mkdir -p ~/.gstack/analytics
-echo '{"skill":"unfreeze","ts":"'$(date -u +%Y-%m-%dT%H:%M:%SZ)'","repo":"'$(basename "$(git rev-parse --show-toplevel 2>/dev/null)" 2>/dev/null || echo "unknown")'"}'  >> ~/.gstack/analytics/skill-usage.jsonl 2>/dev/null || true
-```
-
-## Clear the boundary
+## Clear and verify
 
 ```bash
 eval "$(~/.skillshare/runtime/gstack/bin/gstack-paths)"
-STATE_DIR="$GSTACK_STATE_ROOT"
-if [ -f "$STATE_DIR/freeze-dir.txt" ]; then
-  PREV=$(cat "$STATE_DIR/freeze-dir.txt")
-  rm -f "$STATE_DIR/freeze-dir.txt"
-  echo "Freeze boundary cleared (was: $PREV). Edits are now allowed everywhere."
+STATE_DIR="${GSTACK_STATE_ROOT:-}"
+if [ -z "$STATE_DIR" ] || [ "${STATE_DIR#/}" = "$STATE_DIR" ]; then
+  echo "Unfreeze failed: GSTACK_STATE_ROOT is missing or not absolute." >&2
+  false
 else
-  echo "No freeze boundary was set."
+  FREEZE_FILE="${STATE_DIR%/}/freeze-dir.txt"
+  if [ ! -e "$FREEZE_FILE" ] && [ ! -L "$FREEZE_FILE" ]; then
+    echo "No freeze boundary was set. Edits are already unrestricted."
+  elif [ ! -f "$FREEZE_FILE" ]; then
+    echo "Unfreeze failed: $FREEZE_FILE is not a regular file." >&2
+    false
+  elif PREV=$(cat -- "$FREEZE_FILE") &&
+       rm -f -- "$FREEZE_FILE" &&
+       [ ! -e "$FREEZE_FILE" ] && [ ! -L "$FREEZE_FILE" ]; then
+    echo "Freeze boundary cleared (was: $PREV). Edits are now allowed everywhere."
+  else
+    echo "Unfreeze failed: could not clear and verify $FREEZE_FILE; the previous scope may still apply." >&2
+    false
+  fi
 fi
 ```
 
-Tell the user the result. Note that `/freeze` hooks are still registered for the
-session — they will just allow everything since no state file exists. To re-freeze,
-run `/freeze` again.
+Report the outcome. After a failure, do not edit outside the previous scope.
+
+This disables only the edit boundary used by `/freeze` and `/guard`. Their hooks
+remain registered for the session; the freeze hook permits all edits while the
+state file is absent, and `/guard` continues to warn about destructive Bash
+commands. Run `/freeze` or `/guard` again to restore an edit boundary.

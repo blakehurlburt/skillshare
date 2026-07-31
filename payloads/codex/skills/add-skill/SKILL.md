@@ -1,77 +1,57 @@
 ---
 name: add-skill
 description: |
-  Deliberately create a new Codex skill from a workflow or recurring pattern, with overlap protection, quality grading, and user-preference enforcement. Differs from /claudeception (which auto-extracts debugging discoveries) — this is user-initiated. Use when the user says "add a skill", "make a new skill", "create a skill for X", "turn this into a slash command", "I want a skill that does Y", or "let's codify this".
+  Create or deliberately codify a recurring workflow as a Codex skill, with overlap protection and a quality review. This is the user-initiated counterpart to /claudeception. Use for requests such as "add a skill", "make a skill for this", "turn this into a slash command", or "let's codify this workflow".
 model: Codex-opus-4-8
 effort: xhigh
 ---
 
 # add-skill
 
-## Always apply
+## Principles
 
-- **Absolute paths** when referencing other files from a skill body.
-- **Compose, don't duplicate.** If similar to an existing skill, prefer one composite that reads others by path.
-- **Don't edit `~/.skillshare/runtime/gstack/*`** — treat as read-only. Customize via a wrapper in a new top-level dir.
-- **AGENTS.md roster is flat** — frontmatter is the source of truth for what a skill does.
-- **Trigger-optimized descriptions** — write for semantic retrieval, not human readability. Include concrete trigger phrases.
+- Encode Blake's opinions, non-obvious workflow knowledge, and durable constraints. Omit generic advice the model already knows.
+- Prefer a small guide with expressive inputs, outputs, decisions, and failure behavior. Let the model use judgment for context-dependent choices.
+- Compose with existing skills instead of duplicating them.
+- Use absolute paths for file references in skill bodies.
+- Treat `~/.skillshare/runtime/gstack/` as read-only. Put custom behavior in a top-level wrapper skill.
+- Keep the `AGENTS.md` skill roster flat; frontmatter owns retrieval semantics.
 
-User context (deploy targets, stack, process taste) lives in `~/.codex/AGENTS.md`. Don't duplicate it here.
+User-wide context lives in `~/.codex/AGENTS.md`; do not copy it into a skill.
 
 ## Reference files (load on demand)
 
 | File | When to read it |
 |---|---|
-| `~/.codex/skills/add-skill/interrogation.md` | Step 1, only if the user's request is genuinely underspecified and you need question-design help |
-| `~/.codex/skills/add-skill/overlap-options.md` | Step 3, only if Step 2's overlap check found a conflicting skill |
-| `~/.codex/skills/add-skill/skill-template.md` | Step 4, every time, before drafting the SKILL.md |
-| `~/.codex/skills/add-skill/grading-rubric.md` | Step 6, every time, to grade the draft before saving |
-| `~/.codex/skills/add-skill/Codex-md-update.md` | Step 8, only if new user preferences emerged during the conversation |
-| `~/.codex/skills/add-skill/model-upgrade.md` | Only when the user says a new Codex model was released and asks to update existing skills — not part of the normal creation workflow |
+| `~/.codex/skills/add-skill/interrogation.md` | The brief lacks a consequential detail |
+| `~/.codex/skills/add-skill/overlap-options.md` | An existing skill materially overlaps |
+| `~/.codex/skills/add-skill/skill-template.md` | Before drafting |
+| `~/.codex/skills/add-skill/grading-rubric.md` | Before saving |
+| `~/.codex/skills/add-skill/claude-md-update.md` | The user stated a durable preference that belongs in `AGENTS.md` |
+| `~/.codex/skills/add-skill/model-upgrade.md` | The request is to update skills for a newly released model |
 
-Do not read a reference file until the workflow says to. Loading them prematurely wastes context.
+Load only the references needed for the current branch.
 
 ## Workflow
 
-1. **Interrogate.** If the user's request is underspecified (fewer than 3 of: clear name, clear trigger phrases, clear input, clear output, clear failure mode), stop and ask via AskUserQuestion. Don't draft from a vague brief — vague skills end up generic and don't fire reliably. Specifically establish:
-   - What does it do, in one sentence?
-   - When should it fire? Concrete trigger phrases the user would actually say.
-   - Manual-only (`/name`) or also auto-activate on matching prompts?
-   - What's the input? What's the output?
-   - Bucket: planning/thinking, coding (inherit), or mechanical?
-   - Any failure modes the user knows about (e.g. "fail gracefully if X is missing")?
+1. **Define the contract.** Infer the name, trigger intent, inputs, outcome, invocation mode, and important failure behavior from the conversation. If a missing choice would materially change the skill, read **`~/.codex/skills/add-skill/interrogation.md`** and ask only what is needed. If the user delegates the choice, use sensible defaults and state them.
 
-   Ask at most 3 questions in one AskUserQuestion call. Pick the ones with the highest leverage given what's already known.
+2. **Check for prior art and overlap.** Inspect frontmatter and likely trigger terms under `~/.codex/skills/`, `~/.skillshare/runtime/gstack/`, and `~/.skillshare/runtime/lib/`. Search external sources when the user provides one or a known implementation is likely to improve the result. Do not make external research a ritual for a simple, personal workflow.
 
-1a. **Look for an existing implementation.** Before drafting, check if someone has already built this:
-   - Ask the user: "Do you know of a public repo / blog post / video that describes this skill? If so, paste the link." If yes, clone from there instead of writing from scratch (precedent: `/claudeception` was cloned from `blader/Claudeception`, gstack itself).
-   - Known good sources to consider: `anthropics/skills` (Anthropic's bundled examples), `garrytan/gstack` (the install we already have), `blader/Claudeception` (cross-session memory), search Anthropic's blog at https://www.anthropic.com/engineering for skill patterns.
-   - If nothing exists, proceed with drafting from scratch — but cite this conclusion so the user knows you looked.
+3. **Resolve material overlap.** If another skill could own the same request or would be displaced, read **`~/.codex/skills/add-skill/overlap-options.md`**. Get the user's decision before replacing, moving, or changing the semantics of an existing skill.
 
-2. **Overlap check.** Run:
-   ```bash
-   for f in ~/.codex/skills/*/SKILL.md ~/.skillshare/runtime/gstack/*/SKILL.md ~/.skillshare/runtime/lib/*/SKILL.md; do
-     [ -f "$f" ] || continue
-     echo "=== $(basename $(dirname "$f")) ==="
-     awk '/^---$/{c++;next} c==1{print}' "$f" | grep -E '^(name|description):' | head -3
-   done
-   ```
-   Also grep for keyword overlap on the new skill's likely triggers.
+4. **Draft.** Read **`~/.codex/skills/add-skill/skill-template.md`**, then write the smallest skill that preserves the intended behavior. Put branch-specific detail in references loaded at the point of need.
 
-3. **If overlap found** → **read `~/.codex/skills/add-skill/overlap-options.md`** and present options via AskUserQuestion. Do not silently pick. If no overlap, skip this step.
+5. **Review and revise.** Read **`~/.codex/skills/add-skill/grading-rubric.md`**. Fix clear quality issues directly. Ask the user only when a fix changes scope, safety, invocation, or another meaningful preference.
 
-4. **Draft the SKILL.md.** **Read `~/.codex/skills/add-skill/skill-template.md`** for the frontmatter spec, optional fields, body structure, and authoring rules. Then draft.
+6. **Install.** Save the skill at `~/.codex/skills/<name>/SKILL.md`. Update the alphabetized "Skills installed" roster in `~/.codex/AGENTS.md` without adding a description.
 
-5. **Self-review against the rubric.** **Read `~/.codex/skills/add-skill/grading-rubric.md`** and score the draft on each axis. For any axis scoring below the bar, propose a concrete tweak. Present the grade + proposed tweaks to the user. Apply tweaks the user approves.
+7. **Record durable preferences when warranted.** If the user explicitly established a reusable preference, read **`~/.codex/skills/add-skill/claude-md-update.md`** and update `AGENTS.md`. Skip one-off implementation choices.
 
-6. **Save** the final version to `~/.codex/skills/<name>/SKILL.md`.
+8. **Validate.** Check frontmatter, referenced paths, directory boundaries, and any scripts or assets. Confirm that the description retrieves the intended prompts without colliding with sibling skills.
 
-7. **Update AGENTS.md roster** — append `/<name>` alphabetically to the "Skills installed" line in `~/.codex/AGENTS.md`. No description.
-
-8. **If new preferences emerged** during the conversation → **read `~/.codex/skills/add-skill/Codex-md-update.md`** and update AGENTS.md's relevant section. If no new preferences, skip this step.
-
-9. **Tell the user to restart Codex.**
+9. **Finish.** Summarize what was installed and tell the user to restart Codex so the new skill is indexed.
 
 ## Notes
 
-- If creating an alias for a gstack skill, follow the `/brainstorm` / `/second-opinion` pattern: wrapper that delegates by absolute path, then remove the original `~/.codex/skills/<old-name>/` so the old slash command no longer resolves.
+- For a gstack alias, follow the existing `/brainstorm` or `/second-opinion` wrapper pattern. Remove an old top-level alias only with the user's approval.

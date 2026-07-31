@@ -1,15 +1,15 @@
 # Overlap resolution options
 
-When the overlap check finds an existing skill with similar triggers or domain, ask the user which option to take via AskUserQuestion. Do not silently pick.
+Use this file when an existing skill shares retrieval intent, workflow ownership, or implementation with the proposed skill. Similar vocabulary alone is not a conflict.
 
-| Option | When to pick | What to do |
+| Resolution | Use when | Result |
 |---|---|---|
-| **Combine** | New skill is a superset, or both naturally chain | Create one composite that calls into both by absolute path. Move the subsumed skill(s) to `~/.skillshare/runtime/lib/<name>/` so they stop auto-firing. Precedent: `/security` ← `/cso` + VibeSec. |
-| **Replace** | New skill obsoletes the old one entirely | Move old to `~/.skillshare/runtime/lib/_archived/<name>/`. |
-| **Clarify triggers** | Both are legitimately distinct but descriptions overlap | Tighten the `description:` fields of both so the semantic matcher routes correctly. Don't write the new skill until this is done. |
-| **New variant** | Same domain, different trigger conditions | Write the new skill, add `See also: /<other-skill>` cross-links in both bodies' Notes sections. |
-| **Cancel** | Existing skill already covers it | Don't write. Maybe edit the existing skill's description to make it more discoverable. |
+| **Compose** | Workflows naturally chain or share a maintained implementation | Keep focused entry points and delegate through absolute file references. Move a subsumed implementation to `~/.skillshare/runtime/lib/<name>/` only if the user wants one public entry point. |
+| **Replace** | The proposal fully obsoletes the existing skill | Archive the old skill under `~/.skillshare/runtime/lib/_archived/<name>/`. |
+| **Disambiguate** | Both skills are valid but retrieve on the same intent | Tighten their descriptions around the actual decision boundary before adding the new one. |
+| **Keep variants** | The domain overlaps but triggers or outcomes are distinct | Keep both and add concise cross-links only where they help discovery. |
+| **Reuse** | The existing skill already satisfies the request | Improve its retrieval wording if needed; do not create a duplicate. |
 
-## How to disable a skill without deletion
+Ask the user before any resolution that moves, archives, replaces, or changes the public semantics of an existing skill. You may fix harmless wording or references directly when intent is already clear.
 
-Move the skill dir from `~/.claude/skills/<name>/` to `~/.skillshare/runtime/lib/<name>/`. The SKILL.md is still readable by other skills via absolute path but is no longer indexed by Claude Code, so it stops auto-firing and disappears from the slash menu.
+Moving a skill from `~/.codex/skills/<name>/` to `~/.skillshare/runtime/lib/<name>/` removes it from indexing while keeping it available for composition. Verify all absolute references after a move.

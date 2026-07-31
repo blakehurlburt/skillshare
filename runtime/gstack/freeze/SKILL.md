@@ -1,7 +1,7 @@
 ---
 name: freeze
 version: 0.1.0
-description: Restrict file edits to a specific directory for the session. (gstack)
+description: Restrict Edit and Write operations to one directory tree for the session. (gstack)
 triggers:
   - freeze edits to directory
   - lock editing scope
@@ -29,16 +29,13 @@ hooks:
 
 ## When to invoke this skill
 
-Blocks Edit and
-Write outside the allowed path. Use when debugging to prevent accidentally
-"fixing" unrelated code, or when you want to scope changes to one module.
-Use when asked to "freeze", "restrict edits", "only edit this folder",
-or "lock down edits".
+Use when asked to freeze or lock editing scope, edit only one folder, or keep
+debugging changes inside one module.
 
 # /freeze — Restrict Edits to a Directory
 
-Lock file edits to a specific directory. Any Edit or Write operation targeting
-a file outside the allowed path will be **blocked** (not just warned).
+Set an exact directory boundary. The hook blocks Edit and Write targets outside
+that directory tree.
 
 ```bash
 mkdir -p ~/.gstack/analytics
@@ -47,45 +44,46 @@ echo '{"skill":"freeze","ts":"'$(date -u +%Y-%m-%dT%H:%M:%SZ)'","repo":"'$(basen
 
 ## Setup
 
-Ask the user which directory to restrict edits to. Use AskUserQuestion:
+Use the path in the request. If none was provided, ask one free-form question for
+the directory; explain that files outside it will be blocked from Edit and Write.
 
-- Question: "Which directory should I restrict edits to? Files outside this path will be blocked from editing."
-- Text input (not multiple choice) — the user types a path.
+1. Resolve the existing directory to its canonical absolute path:
 
-Once the user provides a directory path:
-
-1. Resolve it to an absolute path:
 ```bash
-FREEZE_DIR=$(cd "<user-provided-path>" 2>/dev/null && pwd)
+REQUESTED_DIR="<user-provided-path>"
+FREEZE_DIR=$(cd -- "$REQUESTED_DIR" 2>/dev/null && pwd -P)
 echo "$FREEZE_DIR"
 ```
 
-2. Ensure trailing slash and save to the freeze state file:
+If resolution fails or returns an empty path, stop and ask for a valid existing
+directory. Do not create a missing directory or write the state file.
+
+2. Add the trailing slash, persist the boundary, and verify the saved value:
+
 ```bash
 FREEZE_DIR="${FREEZE_DIR%/}/"
 eval "$(~/.skillshare/runtime/gstack/bin/gstack-paths)"
 STATE_DIR="$GSTACK_STATE_ROOT"
 mkdir -p "$STATE_DIR"
-echo "$FREEZE_DIR" > "$STATE_DIR/freeze-dir.txt"
+printf '%s\n' "$FREEZE_DIR" > "$STATE_DIR/freeze-dir.txt"
+test "$(cat "$STATE_DIR/freeze-dir.txt")" = "$FREEZE_DIR"
 echo "Freeze boundary set: $FREEZE_DIR"
 ```
 
-Tell the user: "Edits are now restricted to `<path>/`. Any Edit or Write
-outside this directory will be blocked. To change the boundary, run `/freeze`
-again. To remove it, run `/unfreeze` or end the session."
+Confirm the canonical boundary and that `/freeze` replaces it while `/unfreeze`
+removes it.
 
 ## How it works
 
-The hook reads `file_path` from the Edit/Write tool input JSON, then checks
-whether the path starts with the freeze directory. If not, it returns
-`permissionDecision: "deny"` to block the operation.
-
-The freeze boundary persists for the session via the state file. The hook
-script reads it on every Edit/Write invocation.
+On every Edit or Write, the hook canonicalizes `file_path` and compares it with
+the saved boundary. It allows the boundary itself and its descendants; otherwise
+it returns `permissionDecision: "deny"`. The state file keeps the boundary active
+for the session.
 
 ## Notes
 
-- The trailing `/` on the freeze directory prevents `/src` from matching `/src-old`
-- Freeze applies to Edit and Write tools only — Read, Bash, Glob, Grep are unaffected
-- This prevents accidental edits, not a security boundary — Bash commands like `sed` can still modify files outside the boundary
-- To deactivate, run `/unfreeze` or end the conversation
+- Preserve the trailing `/`; it prevents `/src` from matching `/src-old`.
+- Freeze applies only to Edit and Write. Read, Bash, Glob, and Grep are unaffected.
+- Treat freeze as an accidental-edit guard, not a security boundary. Shell commands
+  can still modify files outside it.
+- Run `/unfreeze` or end the conversation to deactivate it.
