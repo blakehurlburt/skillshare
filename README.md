@@ -47,8 +47,8 @@ Examples:
 # Two individual skills for Codex
 ./install.sh --agent codex --skills investigate,review
 
-# Everything except iOS and two narrow field notes
-./install.sh --all --exclude ios,purchase-popup-safe-dismissal,runner-real-money-stall-handoff --yes
+# Everything except iOS and the shared-filesystem field note
+./install.sh --all --exclude ios,virtiofs-mutable-state-safety --yes
 
 # Preview a selection without changing files
 ./install.sh --agent claude --groups browser,documents --dry-run

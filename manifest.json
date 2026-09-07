@@ -49,15 +49,7 @@
       "description": "Narrow troubleshooting playbooks extracted from real projects",
       "skills": [
         "apply-patch-workspace-root-paths",
-        "claude-idle-prompt-rc-footer",
-        "frontend-design-openai-setup",
-        "notify-cmd-shell-quoting",
         "ntfy-unicode-headers",
-        "purchase-popup-safe-dismissal",
-        "resume-rate-limited-code-sessions",
-        "runner-real-money-stall-handoff",
-        "share-agent-skills-safely",
-        "sleep-tolerant-launchd-scanner",
         "virtiofs-mutable-state-safety"
       ],
       "runtime": false,
@@ -95,15 +87,7 @@
     "ios-sync": {"source": "bundled", "agents": ["claude", "codex"]},
     "ios-clean": {"source": "bundled", "agents": ["claude", "codex"]},
     "apply-patch-workspace-root-paths": {"source": "bundled", "agents": ["claude", "codex"]},
-    "claude-idle-prompt-rc-footer": {"source": "bundled", "agents": ["claude", "codex"]},
-    "frontend-design-openai-setup": {"source": "bundled", "agents": ["claude", "codex"]},
-    "notify-cmd-shell-quoting": {"source": "bundled", "agents": ["claude", "codex"]},
     "ntfy-unicode-headers": {"source": "bundled", "agents": ["claude", "codex"]},
-    "purchase-popup-safe-dismissal": {"source": "bundled", "agents": ["claude", "codex"]},
-    "resume-rate-limited-code-sessions": {"source": "bundled", "agents": ["claude", "codex"]},
-    "runner-real-money-stall-handoff": {"source": "bundled", "agents": ["claude", "codex"]},
-    "share-agent-skills-safely": {"source": "bundled", "agents": ["claude", "codex"]},
-    "sleep-tolerant-launchd-scanner": {"source": "bundled", "agents": ["claude", "codex"]},
     "virtiofs-mutable-state-safety": {"source": "bundled", "agents": ["claude", "codex"]}
   },
   "external_dependencies": {
