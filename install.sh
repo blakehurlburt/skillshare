@@ -3,8 +3,6 @@ set -euo pipefail
 
 REPO_SLUG="blakehurlburt/skillshare"
 REPO_BRANCH="main"
-CLAUDECEPTION_URL="https://github.com/blader/Claudeception/archive/62dbb91d1183a866b5cf40079265c825b2695843.tar.gz"
-CLAUDECEPTION_SHA="b10e950267117a023ce56d3ef838b709b22ed17a32be598044ad2bcaf25f89dd"
 VIBESEC_URL="https://github.com/BehiSecc/VibeSec-Skill/archive/0590993b35ad51961f65a4d01cf1196dfead05bb.tar.gz"
 VIBESEC_SHA="96cc2a93824e557b9a472cc9e9876f22b9dc9f143520fcf831d8e1b59c7b0049"
 BUN_VERSION="1.3.10"
@@ -380,25 +378,6 @@ install_bundled_skill() {
   touch "$skill_root/$skill/.skillshare-managed"
 }
 
-install_claudeception() {
-  target_agent="$1"
-  source_dir="$2"
-  if [ "$target_agent" = "claude" ]; then
-    skill_root="$HOME/.claude/skills"
-  else
-    skill_root="$HOME/.codex/skills"
-  fi
-  replace_dir "$source_dir" "$skill_root/claudeception" "$target_agent/skills/claudeception"
-  rm -rf "$skill_root/claudeception/.git" "$skill_root/claudeception/.claude"
-  if [ "$target_agent" = "codex" ]; then
-    find "$skill_root/claudeception" -type f -name 'SKILL.md' | while IFS= read -r file; do
-      sed -e 's/Claude Code/Codex/g' -e 's#\.claude/skills#.codex/skills#g' "$file" > "$file.skillshare-tmp"
-      mv "$file.skillshare-tmp" "$file"
-    done
-  fi
-  touch "$skill_root/claudeception/.skillshare-managed"
-}
-
 merge_profile() {
   target_agent="$1"
   if [ "$target_agent" = "claude" ]; then
@@ -419,11 +398,6 @@ merge_profile() {
   } >> "$config_file"
 }
 
-CLAUDECEPTION_SOURCE=""
-if csv_has "$SELECTED" "claudeception"; then
-  CLAUDECEPTION_SOURCE="$(fetch_archive "claudeception" "$CLAUDECEPTION_URL" "$CLAUDECEPTION_SHA" "$TEMP_EXTERNAL")"
-fi
-
 for target_agent in claude codex; do
   if [ "$AGENT" != "both" ] && [ "$AGENT" != "$target_agent" ]; then
     continue
@@ -434,11 +408,7 @@ for target_agent in claude codex; do
     replace_dir "$SCRIPT_DIR/payloads/$target_agent/skills/_shared" "$skill_root/_shared" "$target_agent/skills/_shared"
   fi
   for skill in $(printf '%s' "$SELECTED" | tr ',' ' '); do
-    if [ "$skill" = "claudeception" ]; then
-      install_claudeception "$target_agent" "$CLAUDECEPTION_SOURCE"
-    else
-      install_bundled_skill "$target_agent" "$skill"
-    fi
+    install_bundled_skill "$target_agent" "$skill"
   done
   [ "$INSTALL_PROFILE" -eq 1 ] && merge_profile "$target_agent"
 done

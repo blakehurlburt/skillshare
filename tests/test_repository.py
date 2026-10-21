@@ -153,6 +153,16 @@ class RepositoryTests(unittest.TestCase):
             subprocess.run(command, check=True, capture_output=True, text=True, env=env)
             self.assertEqual((vibesec / "SKILL.md").read_text(), "placeholder")
 
+    def test_bundled_claudeception_keeps_license_and_conservative_gate(self):
+        for agent in ("claude", "codex"):
+            root = ROOT / "payloads" / agent / "skills" / "claudeception"
+            self.assertIn("MIT License", (root / "LICENSE").read_text())
+            self.assertIn("Distinct", (root / "SKILL.md").read_text())
+            self.assertNotIn("MANDATORY", (root / "scripts" / "claudeception-activator.sh").read_text())
+            self.assertEqual(list(root.glob("examples/*/SKILL.md")), [], "examples must not be indexed as skills")
+        self.assertNotIn("claudeception", MANIFEST["external_dependencies"])
+        self.assertNotIn("Claude Code", (ROOT / "payloads" / "codex" / "skills" / "claudeception" / "SKILL.md").read_text())
+
     def test_external_sources_are_revision_pinned(self):
         installer = (ROOT / "install.sh").read_text()
         for name, dependency in MANIFEST["external_dependencies"].items():

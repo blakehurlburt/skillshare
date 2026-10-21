@@ -69,7 +69,7 @@
     "review": {"source": "bundled", "agents": ["claude", "codex"]},
     "security": {"source": "bundled", "agents": ["claude", "codex"], "external_dependency": "vibesec"},
     "second-opinion": {"source": "bundled", "agents": ["claude", "codex"]},
-    "claudeception": {"source": "external", "agents": ["claude", "codex"], "external_dependency": "claudeception"},
+    "claudeception": {"source": "bundled", "agents": ["claude", "codex"]},
     "brainstorm": {"source": "bundled", "agents": ["claude", "codex"]},
     "autoplan": {"source": "bundled", "agents": ["claude", "codex"]},
     "browse": {"source": "bundled", "agents": ["claude", "codex"]},
@@ -91,12 +91,6 @@
     "virtiofs-mutable-state-safety": {"source": "bundled", "agents": ["claude", "codex"]}
   },
   "external_dependencies": {
-    "claudeception": {
-      "url": "https://github.com/blader/Claudeception/archive/62dbb91d1183a866b5cf40079265c825b2695843.tar.gz",
-      "revision": "62dbb91d1183a866b5cf40079265c825b2695843",
-      "sha256": "b10e950267117a023ce56d3ef838b709b22ed17a32be598044ad2bcaf25f89dd",
-      "license": "MIT"
-    },
     "vibesec": {
       "url": "https://github.com/BehiSecc/VibeSec-Skill/archive/0590993b35ad51961f65a4d01cf1196dfead05bb.tar.gz",
       "revision": "0590993b35ad51961f65a4d01cf1196dfead05bb",

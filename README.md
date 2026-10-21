@@ -85,10 +85,8 @@ The `planning`, `browser`, `documents`, and `context` groups use local compiled 
 
 ## Third-party skills
 
-Unmodified third-party projects are not copied into this repository. When selected, setup downloads revision-pinned HTTPS archives, verifies their SHA-256 checksums, and installs them locally:
-
-- Claudeception is installed when selected in `core` or by name.
-- VibeSec is installed as a non-indexed dependency of `/security`.
+- Claudeception ships as a modified, bundled copy with a more conservative extraction gate. Its MIT license and the changes are noted in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- VibeSec is not copied into this repository. When `/security` is selected, setup downloads a revision-pinned HTTPS archive, verifies its SHA-256 checksum, and installs it as a non-indexed dependency.
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for revisions, licenses, and gstack attribution.
 
