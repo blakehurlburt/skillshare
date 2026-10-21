@@ -5,7 +5,6 @@ description: >
   page controls, inspect runtime state, verify user flows, and capture visual evidence.
   Use for requests such as “open in browser,” “test the site,” “dogfood this,” “take a
   screenshot,” “verify the deployment,” or “check the staging URL.”
-model: Codex-opus-4-6
 effort: medium
 ---
 
@@ -122,6 +121,5 @@ avoid exposing local files beyond the user's stated scope.
 ## Finish
 
 Report the observed result and the evidence used. Mention material console/network
-errors, incomplete handoffs, or browser-state changes that affect follow-up work. Run
-the shared preamble's completion telemetry before returning the required completion
-status.
+errors, incomplete handoffs, or browser-state changes that affect follow-up work. Return
+the shared preamble's required completion status.

@@ -108,4 +108,4 @@ fix unless the user already authorized mutation.
 ## Finish
 
 Clean temporary artifacts and report the model selection, reviewed scope, checks performed, and
-run status. Use the shared preamble's completion status and telemetry instructions.
+run status. Use the shared preamble's completion status instructions.

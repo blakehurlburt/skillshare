@@ -85,7 +85,5 @@ If an older report exists anywhere, remove it before appending the new report at
 
 ### Finish
 
-- Write shared-preamble telemetry with the actual outcome and whether browsing was used.
 - Report completion using the shared status protocol and cite the plan, test-plan artifact, and restore point.
-- Suggest `/ship` as the next step.
 - Do not implement the reviewed plan as part of `/autoplan`.

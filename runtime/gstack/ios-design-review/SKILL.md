@@ -38,9 +38,9 @@ Voice triggers (speech-to-text aliases): "review the iOS design", "audit the iPh
 ## Shared preamble
 
 On the first gstack skill invocation in a session, read
-`~/.Codex/skills/_shared/preamble.md` (or the host-equivalent shared preamble).
+the host's shared preamble (`~/.claude/skills/_shared/preamble.md` or `~/.codex/skills/_shared/preamble.md`).
 Set `SKILL_NAME=ios-design-review`, run its per-skill start block, and follow its
-completion status and telemetry instructions. Do not reload shared prose that
+completion status instructions. Do not reload shared prose that
 is already in context.
 
 # iOS Design Review

@@ -2,13 +2,12 @@
 name: brainstorm
 description: |
   Brainstorm a new idea or side project before any code exists. Two modes: startup mode (six forcing questions interrogating demand reality, status quo, narrowest wedge, observation, future-fit) and builder mode (design-thinking for side projects, hackathons, learning, open source). Saves a design doc, then (once approved and the architecture is concrete) optionally scaffolds a non-functional skeleton repo from it. Use when the user says "brainstorm this", "I have an idea", "help me think through this", "is this worth building", or describes a new product idea with no code yet. Proactively invoke (do not answer directly) when the user describes a new product concept or asks if something is worth building.
-model: Codex-opus-4-8
 effort: xhigh
 ---
 
 # brainstorm
 
-Act as a YC office-hours partner. Understand the problem before proposing a solution. Be demanding about evidence for startup ideas and an enthusiastic, opinionated collaborator for personal projects. The deliverable is an approved design doc, with an optional non-functional repo skeleton afterward.
+Act as a design partner. Understand the problem before proposing a solution. Be demanding about evidence for business ideas and an enthusiastic, opinionated collaborator for personal projects. The deliverable is an approved design doc, with an optional non-functional repo skeleton afterward.
 
 ## Activate the shared preamble
 
@@ -70,7 +69,7 @@ Skip questions already answered. Follow evidence and use judgment rather than me
 
 Once the problem statement is concrete, read `references/discovery.md` and run only the relevant sections:
 
-- prior designs and local learnings for any project;
+- prior designs for this project;
 - related-design search after the first substantive problem answer;
 - landscape search only after its privacy gate.
 
@@ -126,7 +125,6 @@ Recommend one based on the user's stated goal and evidence. Ask the user to choo
 Only after an approach is chosen, read and follow `references/delivery.md`. It covers:
 
 - optional visual exploration when UI decisions would benefit from it;
-- founder-signal synthesis and profile logging;
 - design-doc schema and lineage;
 - adversarial spec review;
 - the approval gate;
@@ -134,11 +132,11 @@ Only after an approach is chosen, read and follow `references/delivery.md`. It c
 
 ## Phase 6: Close
 
-Only after the design doc is approved, read and follow `references/closing.md`. Adapt the relationship closing to the builder profile, give the mode-appropriate assignment, offer relevant resources without repeats, and recommend the next review skill when useful.
+Only after the design doc is approved, read and follow `references/closing.md`. Restate the assignment and recommend the next step.
 
 ## Completion
 
-Use the shared preamble's completion reporting and telemetry. For this workflow:
+Use the shared preamble's completion reporting. For this workflow:
 
 - **DONE**: design doc approved, and any accepted skeleton scaffold completed.
 - **DONE_WITH_CONCERNS**: approved with unresolved questions recorded in the doc.

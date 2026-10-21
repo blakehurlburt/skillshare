@@ -6,7 +6,7 @@ description: >
   Audit a rendered web interface with a senior product designer's eye, document
   visual and interaction problems with screenshot evidence, then fix and re-verify
   approved findings. Use for visual QA, design polish, responsive review, design
-  regressions, or “does this look good?” Use /plan-design-review for a design plan
+  regressions, or “does this look good?” Use /autoplan for a design plan
   that has not been implemented yet.
 allowed-tools:
   - Bash
@@ -174,6 +174,6 @@ Write or update the regression baseline when the audit had enough comparable cov
 If `TODOS.md` exists, add approved deferred findings and annotate fixed entries without
 rewriting unrelated content.
 
-Run the shared preamble's completion telemetry, then return its required completion
+Return the shared preamble's required completion
 status. Do not claim DONE when screenshots were not inspected or a material state could
 not be verified; use DONE_WITH_CONCERNS and name the gap.

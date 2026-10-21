@@ -2,7 +2,6 @@
 name: make-pdf
 description: |
   Turn Markdown into a publication-quality PDF with intentional layout, optional cover and TOC, accessible tagging, bookmarks, page numbers, and watermarks. Use for requests to make, export, render, or format Markdown as PDF.
-model: Codex-opus-4-6
 effort: medium
 ---
 

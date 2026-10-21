@@ -2,7 +2,6 @@
 name: add-skill
 description: |
   Create or deliberately codify a recurring workflow as a Claude Code skill, with overlap protection and a quality review. This is the user-initiated counterpart to /claudeception. Use for requests such as "add a skill", "make a skill for this", "turn this into a slash command", or "let's codify this workflow".
-model: Codex-opus-4-8
 effort: xhigh
 ---
 

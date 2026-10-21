@@ -15,7 +15,7 @@ hooks:
     - matcher: "Bash"
       hooks:
         - type: command
-          command: "bash ${CLAUDE_SKILL_DIR}/../careful/bin/check-careful.sh"
+          command: "bash \"$HOME/.skillshare/runtime/gstack/careful/bin/check-careful.sh\""
           statusMessage: "Checking for destructive commands..."
     - matcher: "Edit"
       hooks:
@@ -42,12 +42,15 @@ Use for production or live-system work, or when asked for "guard mode",
 Destructive Bash commands require user approval. Edit and Write outside the chosen
 directory are denied. Only the warnings are overridable.
 
+## Activate
+
+Check the destructive-command hook target first:
+
 ```bash
-mkdir -p ~/.gstack/analytics
-echo '{"skill":"guard","ts":"'$(date -u +%Y-%m-%dT%H:%M:%SZ)'","repo":"'$(basename "$(git rev-parse --show-toplevel 2>/dev/null)" 2>/dev/null || echo "unknown")'"}'  >> ~/.gstack/analytics/skill-usage.jsonl 2>/dev/null || true
+[ -x "$HOME/.skillshare/runtime/gstack/careful/bin/check-careful.sh" ] && echo "CAREFUL_HOOK: ok" || echo "CAREFUL_HOOK: missing"
 ```
 
-## Activate
+If it prints `CAREFUL_HOOK: missing`, tell the user that destructive-command warnings are off until the Skillshare runtime is installed (`./install.sh --groups safety`), then continue with edit-boundary enforcement only. These hooks are Claude Code skill hooks; a host that ignores skill `hooks:` frontmatter gets no enforcement, so say so instead of claiming protection.
 
 1. Ask with free-text AskUserQuestion, not multiple choice:
 
@@ -81,7 +84,7 @@ echo "Freeze boundary set: $FREEZE_DIR"
 
 ## Scope and persistence
 
-- Hooks require the sibling `/careful` and `/freeze` skill directories.
+- Hooks require the installed Skillshare runtime (`careful`) and the sibling `/freeze` skill.
 - The state file persists for the session and is read before every Edit or Write.
 - The boundary covers Edit and Write, not Bash, and is not a security boundary.
 - See `/careful` for command patterns and exceptions; see `/freeze` for boundary

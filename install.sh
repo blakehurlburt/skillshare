@@ -351,6 +351,11 @@ fetch_archive() {
 if [ "$NEEDS_RUNTIME" -eq 1 ]; then
   replace_dir "$SCRIPT_DIR/runtime/gstack" "$STATE_ROOT/runtime/gstack" "runtime/gstack"
   replace_dir "$SCRIPT_DIR/runtime/lib" "$STATE_ROOT/runtime/lib" "runtime/lib"
+  # runtime/lib ships without VibeSec, which is fetched only when security is selected.
+  # Carry an existing copy forward so installing another group does not break /security.
+  if ! csv_has "$SELECTED" "security" && [ -d "$BACKUP_ROOT/runtime/lib/vibesec" ]; then
+    cp -R "$BACKUP_ROOT/runtime/lib/vibesec" "$STATE_ROOT/runtime/lib/vibesec"
+  fi
   mkdir -p "$STATE_ROOT/runtime/_shared"
   cp "$SCRIPT_DIR/runtime/_shared/preamble.md" "$STATE_ROOT/runtime/_shared/preamble.md"
 fi

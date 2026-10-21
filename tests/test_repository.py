@@ -92,6 +92,67 @@ class RepositoryTests(unittest.TestCase):
             self.assertNotIn("functions/v1/telemetry-ingest", text, str(path))
             self.assertNotRegex(text, r"git clone .*github\.com/garrytan/gstack", str(path))
 
+    def test_skills_carry_no_promotion_or_usage_logging(self):
+        patterns = (
+            re.compile(r"ycombinator\.com/apply|garryslist\.org|youtube\.com|youtu\.be"),
+            re.compile(r"office-hours partner|/office-hours"),
+            re.compile(r"~/\.gstack/analytics"),
+            re.compile(r"gstack-(learnings|timeline|developer-profile|builder-profile|question)-"),
+        )
+        for root_name in ("payloads", "runtime"):
+            for path in (ROOT / root_name).rglob("*"):
+                if not path.is_file() or path.suffix not in (".md", ".sh", ".ts", ".js", ".html", ".json", "") or "node_modules" in path.parts:
+                    continue
+                try:
+                    text = path.read_text()
+                except UnicodeDecodeError:
+                    continue
+                for pattern in patterns:
+                    self.assertIsNone(pattern.search(text), f"{path}: {pattern.pattern}")
+
+    def test_guard_hook_targets_installed_careful_script(self):
+        careful = ROOT / "runtime" / "gstack" / "careful" / "bin" / "check-careful.sh"
+        self.assertTrue(careful.exists())
+        guards = sorted(ROOT.glob("*/**/guard/SKILL.md"))
+        self.assertGreaterEqual(len(guards), 3)
+        for guard in guards:
+            text = guard.read_text()
+            self.assertIn("$HOME/.skillshare/runtime/gstack/careful/bin/check-careful.sh", text, str(guard))
+            self.assertNotIn("../careful/", text, str(guard))
+
+    def test_review_components_define_every_numbered_pass(self):
+        pass_counts = {
+            "plan-design-review": 7,
+            "plan-devex-review": 8,
+        }
+        for name, count in pass_counts.items():
+            text = (ROOT / "runtime" / "gstack" / name / "SKILL.md").read_text()
+            for number in range(1, count + 1):
+                self.assertRegex(text, rf"(?m)^### Pass {number}:", f"{name} pass {number}")
+        eng = (ROOT / "runtime" / "gstack" / "plan-eng-review" / "SKILL.md").read_text()
+        self.assertRegex(eng, r"(?m)^### Step 0: Scope Challenge")
+        for number in range(1, 5):
+            self.assertRegex(eng, rf"(?m)^### {number}\. ", f"plan-eng-review section {number}")
+        ceo = (ROOT / "runtime" / "gstack" / "plan-ceo-review" / "SKILL.md").read_text()
+        self.assertRegex(ceo, r"(?m)^### Frontend/UI Scope Detection")
+        for number in range(1, 12):
+            self.assertRegex(ceo, rf"(?m)^### Section {number}:", f"plan-ceo-review section {number}")
+        cso = (ROOT / "runtime" / "lib" / "cso" / "SKILL.md").read_text()
+        for number in range(0, 15):
+            self.assertRegex(cso, rf"(?m)^### Phase {number}:", f"cso phase {number}")
+
+    def test_reinstalling_runtime_keeps_existing_vibesec(self):
+        with tempfile.TemporaryDirectory() as home:
+            env = os.environ.copy()
+            env["HOME"] = home
+            command = ["bash", str(ROOT / "install.sh"), "--agent", "claude", "--groups", "safety", "--yes"]
+            subprocess.run(command, check=True, capture_output=True, text=True, env=env)
+            vibesec = Path(home) / ".skillshare" / "runtime" / "lib" / "vibesec"
+            vibesec.mkdir(parents=True)
+            (vibesec / "SKILL.md").write_text("placeholder")
+            subprocess.run(command, check=True, capture_output=True, text=True, env=env)
+            self.assertEqual((vibesec / "SKILL.md").read_text(), "placeholder")
+
     def test_external_sources_are_revision_pinned(self):
         installer = (ROOT / "install.sh").read_text()
         for name, dependency in MANIFEST["external_dependencies"].items():

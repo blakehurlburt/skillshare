@@ -15,23 +15,6 @@ Choose the smallest useful interface:
 
 Keep artifacts outside the repo until the design is approved. Ask for feedback and **STOP**. Iterate only on the feedback given. Save the approved artifact path and decision for the design doc.
 
-## Founder-signal synthesis
-
-Before writing, note only signals supported by the session:
-
-- described an observed problem;
-- named a specific person rather than a category;
-- pushed back on a premise with reasoning;
-- showed that other people need the result;
-- demonstrated domain knowledge;
-- showed taste through concrete tradeoffs;
-- showed agency through prior action;
-- defended a premise against the independent review with specific reasoning.
-
-Count them for the closing tier, but do not turn the conversation into a scorecard. In the doc, quote what the user said instead of labeling their personality.
-
-Append the session to the builder profile with `gstack-developer-profile --log-session`. Include timestamp, mode, project slug, signal count and names, intended design-doc path, assignment, empty `resources_shown`, and two or three topic tags. The helper owns directory creation and atomic persistence.
-
 ## Write the design doc
 
 Resolve the project slug, username, branch, repository identity, and timestamp. Save to:
@@ -65,10 +48,9 @@ Supersedes: {prior filename, if any}
 ## Success Criteria
 ## Distribution Plan
 ## Dependencies
-## What I noticed about how you think
 ```
 
-`Distribution Plan` names how users receive a distributable artifact and how it is published. Omit it only when an existing web-service deployment path already covers delivery. In `What I noticed`, include two to four short observations tied to the user's own words.
+`Distribution Plan` names how users receive a distributable artifact and how it is published. Omit it only when an existing web-service deployment path already covers delivery.
 
 ### Startup additions
 
@@ -108,7 +90,7 @@ The reviewer returns a 1–10 score and either `PASS` or specific issue/fix pair
 
 If review is unavailable, say the doc is unreviewed and continue. The review is a quality enhancement, not an approval substitute.
 
-Report rounds, issues found/fixed, remaining concerns, and score. Persist the metrics to the existing gstack spec-review analytics interface.
+Report rounds, issues found/fixed, remaining concerns, and score.
 
 ## Approval gate
 

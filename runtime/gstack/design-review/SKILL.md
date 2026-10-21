@@ -174,6 +174,6 @@ Write or update the regression baseline when the audit had enough comparable cov
 If `TODOS.md` exists, add approved deferred findings and annotate fixed entries without
 rewriting unrelated content.
 
-Run the shared preamble's completion telemetry, then return its required completion
+Return the shared preamble's required completion
 status. Do not claim DONE when screenshots were not inspected or a material state could
 not be verified; use DONE_WITH_CONCERNS and name the gap.

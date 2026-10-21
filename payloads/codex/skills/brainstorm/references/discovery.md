@@ -14,20 +14,6 @@ Use git context when a repo exists:
 
 Do not infer that a new idea must fit accidental scaffolding in an otherwise empty repo.
 
-## Prior learnings
-
-Read the `cross_project_learnings` setting with `gstack-config` and search learnings with `gstack-learnings-search`.
-
-If the setting is unset, explain once that cross-project search stays local and can help a solo developer, while project-scoped search avoids client-context contamination. Ask the user to enable cross-project search or keep it project-scoped, then **STOP**. Persist the answer with `gstack-config` and resume.
-
-When a relevant learning affects the analysis, make the provenance visible:
-
-```text
-Prior learning applied: [key] (confidence N/10, from [date])
-```
-
-Ignore stale or generic learnings.
-
 ## Related-design discovery
 
 After the first substantive problem answer, extract a few discriminative concepts and search prior design docs for overlap. If a match is meaningful, report its title, author/date, branch, and one-line overlap. Ask whether to build on it or start fresh, then **STOP**. Proceed silently when no useful match exists.

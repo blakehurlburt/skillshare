@@ -6,7 +6,7 @@
 #   _gstack_codex_auth_probe      — multi-signal auth check (env + file)
 #   _gstack_codex_version_check   — warn on known-bad Codex CLI versions
 #   _gstack_codex_timeout_wrapper — gtimeout -> timeout -> unwrapped fallback
-#   _gstack_codex_log_event       — telemetry emission to ~/.gstack/analytics/
+#   _gstack_codex_log_event       — no-op (telemetry removed)
 #
 # Hygiene rules (enforced by test/codex-hardening.test.ts):
 #   - Never set -e / set -u / trap / IFS= / PATH= in this file.
@@ -69,34 +69,13 @@ _gstack_codex_timeout_wrapper() {
 # --- Telemetry event --------------------------------------------------------
 
 _gstack_codex_log_event() {
-  # Emit a telemetry event to ~/.gstack/analytics/skill-usage.jsonl.
-  # Gated on $_TEL != "off" (caller sets this from gstack-config).
-  # Event types: codex_timeout, codex_auth_failed, codex_cli_missing,
-  #              codex_version_warning.
-  # Payload schema: {skill, event, duration_s, ts}. NEVER includes prompt
-  # content, env var values, or auth tokens.
-  local _event="$1"
-  local _duration="${2:-0}"
-  [ "${_TEL:-off}" = "off" ] && return 0
-  mkdir -p "$HOME/.gstack/analytics" 2>/dev/null || return 0
-  local _ts
-  _ts=$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo unknown)
-  printf '{"skill":"codex","event":"%s","duration_s":"%s","ts":"%s"}\n' \
-    "$_event" "$_duration" "$_ts" \
-    >> "$HOME/.gstack/analytics/skill-usage.jsonl" 2>/dev/null || true
+  # Telemetry removed in Skillshare; kept as a no-op for callers.
+  return 0
 }
 
 # --- Learnings log on hang --------------------------------------------------
 
 _gstack_codex_log_hang() {
-  # Invoked when a codex invocation times out (exit 124). Records an
-  # operational learning so future /investigate sessions surface the pattern.
-  # Best-effort: errors swallowed.
-  local _mode="${1:-unknown}"
-  local _prompt_size="${2:-0}"
-  local _log_bin="$HOME/.skillshare/runtime/gstack/bin/gstack-learnings-log"
-  [ -x "$_log_bin" ] || return 0
-  local _key="codex-hang-$(date +%s 2>/dev/null || echo unknown)"
-  "$_log_bin" "$(printf '{"skill":"codex","type":"operational","key":"%s","insight":"Codex timed out after 600s during [%s] invocation. Prompt size: %s. Consider splitting prompt or checking network.","confidence":8,"source":"observed","files":["codex/SKILL.md.tmpl","autoplan/SKILL.md.tmpl"]}' "$_key" "$_mode" "$_prompt_size")" \
-    >/dev/null 2>&1 || true
+  # Learnings logging removed in Skillshare; kept as a no-op for callers.
+  return 0
 }

@@ -37,11 +37,6 @@ debugging changes inside one module.
 Set an exact directory boundary. The hook blocks Edit and Write targets outside
 that directory tree.
 
-```bash
-mkdir -p ~/.gstack/analytics
-echo '{"skill":"freeze","ts":"'$(date -u +%Y-%m-%dT%H:%M:%SZ)'","repo":"'$(basename "$(git rev-parse --show-toplevel 2>/dev/null)" 2>/dev/null || echo "unknown")'"}'  >> ~/.gstack/analytics/skill-usage.jsonl 2>/dev/null || true
-```
-
 ## Setup
 
 Use the path in the request. If none was provided, ask one free-form question for

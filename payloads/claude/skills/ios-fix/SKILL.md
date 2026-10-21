@@ -36,7 +36,7 @@ happen.
 
 Set `SKILL_NAME=ios-fix`. Read
 [`../_shared/preamble.md`](../_shared/preamble.md) once per session and
-follow its per-invocation setup and completion telemetry each time.
+follow its per-invocation setup and completion status each time.
 
 ## Evidence contract
 

@@ -86,8 +86,8 @@ Derive `files_modified` from the staged and unstaged modified paths in
 only the filename. If Git cannot identify a branch, use `unknown` rather than
 omitting `branch`.
 
-Compute duration from `_TEL_START` when available; otherwise use a reliable host
-session start time. Omit `session_duration_s` when neither is known. Do not guess.
+Compute duration from a reliable host session start time. Omit
+`session_duration_s` when it is not known. Do not guess.
 
 ### Success response
 

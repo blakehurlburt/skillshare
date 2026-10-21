@@ -2,7 +2,6 @@
 name: autoplan
 description: |
   Run a plan through the full CEO, design, engineering, and developer-experience review pipeline, auto-deciding routine questions with the user's six decision principles and collecting genuine taste calls or challenges at one final approval gate. Use when the user has a plan and asks for "autoplan", "auto review", "run all reviews", "review this plan automatically", or "make the decisions for me".
-model: Codex-opus-4-8
 effort: xhigh
 ---
 
@@ -72,7 +71,7 @@ Do not decide from a brittle keyword count alone. State both decisions and the e
 
 ### Design-doc prerequisite
 
-If no branch-relevant design doc exists, offer `/office-hours` once as an optional way to sharpen the problem statement and alternatives. If accepted, load `~/.skillshare/runtime/gstack/office-hours/SKILL.md` and run it inline, omitting only shared preamble, generic question-format, base-branch, completion, telemetry, readiness/report, prerequisite, contributor, and plan-footer mechanics already owned by the parent workflow. Recheck for the design doc afterward. If declined or no doc is produced, continue with standard review and do not re-offer.
+If no branch-relevant design doc exists and the problem statement is still fuzzy, suggest `/brainstorm` once as an optional first step. Otherwise, or if declined, continue with standard review and do not re-offer.
 
 ## Composition rules
 
@@ -88,7 +87,7 @@ Load these source-of-truth skills at their phase:
 From a loaded component skill, omit only mechanics that autoplan already owns:
 
 - preamble, voice, generic AskUserQuestion format, base-branch detection, and shared completeness/search guidance;
-- readiness dashboard, plan-file review report, prerequisite offer, completion status, telemetry, and plan-status footer;
+- readiness dashboard, plan-file review report, prerequisite offer, completion status, and plan-status footer;
 - standalone outside-voice sections, because autoplan supplies its own two-voice pass;
 - parallel design outside voices;
 - any instruction to choose a review mode when the phase overlay fixes that mode.
@@ -177,4 +176,4 @@ After DX or its skip, identify concerns that independently appeared in at least 
 
 Read [finalization.md](references/finalization.md), perform its pre-gate verification and task aggregation, then present the single final approval gate. Stop for the user's answer.
 
-On approval, apply authorized overrides, write review and voice logs, verify the plan's terminal review report, run shared-preamble telemetry, and suggest `/ship`. Do not implement the plan.
+On approval, apply authorized overrides, write review and voice logs, verify the plan's terminal review report, and stop. Do not implement the plan.

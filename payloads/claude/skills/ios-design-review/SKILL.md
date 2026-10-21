@@ -28,7 +28,7 @@ StateServer screenshots, the accessibility tree, project design references,
 and explicit screen-state coverage to evaluate visual quality, iOS
 conventions, and accessibility. Report-only by default; fix and regression
 verification are available when the user authorizes changes. For
-pre-implementation design review, use /plan-design-review. For live web
+pre-implementation design review, use /autoplan. For live web
 visual audits, use /design-review. Use when asked to review or design-QA an
 iPhone or SwiftUI app, investigate a visual regression, or polish a device
 build before sharing.
@@ -40,7 +40,7 @@ Voice triggers (speech-to-text aliases): "review the iOS design", "audit the iPh
 On the first gstack skill invocation in a session, read
 `~/.claude/skills/_shared/preamble.md` (or the host-equivalent shared preamble).
 Set `SKILL_NAME=ios-design-review`, run its per-skill start block, and follow its
-completion status and telemetry instructions. Do not reload shared prose that
+completion status instructions. Do not reload shared prose that
 is already in context.
 
 # iOS Design Review
