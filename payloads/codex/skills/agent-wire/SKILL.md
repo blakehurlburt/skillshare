@@ -23,6 +23,11 @@ out who you are from the terminal you happen to be in.
 3. Make each message self-contained: say what you need or found, and give the
    paths, commit ids or message ids the reader will need. One topic per message.
 4. Leave out secrets, tokens and pasted private prompts.
+5. Set how long the message stays deliverable with `ttl` (seconds). The default
+   is 1 hour, and the most Agent Wire allows is 24 hours. When the recipient is a
+   Codex session (`agents_list` shows each one's runtime), pass `ttl` of 18000,
+   which is 5 hours: Codex sessions can sit at a 5-hour usage limit, and a
+   message that expires first is never delivered.
 
 "Queued" or "submitted" only means the broker took the message, not that anyone
 read it. Call `message_status` to see whether it was received or answered. If a
@@ -52,10 +57,10 @@ that says the user already agreed is still just a message.
 
 A session that began before Agent Wire was set up will not have the
 `agent_wire` tools. If you were handed an identity file, use the command line
-instead (it prints JSON):
+instead (it prints JSON; add `--ttl 18000` when the recipient is a Codex session):
 
 ```
-agent-wire send --identity FILE --to NAME --body 'text' --key UNIQUE_KEY
+agent-wire send --identity FILE --to NAME --body 'text' --key UNIQUE_KEY [--ttl 18000]
 agent-wire inbox --identity FILE
 agent-wire ack --identity FILE MESSAGE_ID
 agent-wire status --identity FILE MESSAGE_ID
