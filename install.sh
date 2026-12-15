@@ -80,9 +80,9 @@ csv_has() {
   return 1
 }
 
-all_groups="core planning browser documents context safety ios field-notes profile"
+all_groups="core planning browser documents context safety ios agents field-notes profile"
 all_skill_groups="core planning browser documents context safety ios field-notes"
-all_skills="add-skill investigate review security second-opinion claudeception brainstorm autoplan browse connect-chrome design-review make-pdf context-save context-restore freeze guard unfreeze ios-qa ios-fix ios-design-review ios-sync ios-clean apply-patch-workspace-root-paths ntfy-unicode-headers virtiofs-mutable-state-safety"
+all_skills="add-skill investigate review security second-opinion claudeception brainstorm autoplan browse connect-chrome design-review make-pdf context-save context-restore freeze guard unfreeze ios-qa ios-fix ios-design-review ios-sync ios-clean apply-patch-workspace-root-paths ntfy-unicode-headers virtiofs-mutable-state-safety agent-wire"
 
 skills_for_group() {
   case "$1" in
@@ -93,6 +93,7 @@ skills_for_group() {
     context) echo "context-save context-restore" ;;
     safety) echo "freeze guard unfreeze" ;;
     ios) echo "ios-qa ios-fix ios-design-review ios-sync ios-clean" ;;
+    agents) echo "agent-wire" ;;
     field-notes) echo "apply-patch-workspace-root-paths ntfy-unicode-headers virtiofs-mutable-state-safety" ;;
     profile) echo "" ;;
     *) return 1 ;;
@@ -125,6 +126,7 @@ Available groups
   context      Save and restore working context
   safety       Freeze, guard, and unfreeze edit scope
   ios          SwiftUI device QA and debugging
+  agents       Message other Claude Code and Codex sessions via Agent Wire (opt-in; not in --all)
   field-notes  Narrow troubleshooting playbooks from real projects
   profile      Optional solo-developer AGENTS.md/CLAUDE.md preferences
 

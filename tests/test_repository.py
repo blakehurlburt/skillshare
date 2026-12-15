@@ -197,6 +197,9 @@ class RepositoryTests(unittest.TestCase):
         self.assertIn("gstack", notice)
         self.assertIn("Claudeception", notice)
         self.assertIn("VibeSec", notice)
+        self.assertIn("Agent Wire", notice)
+        for agent in ("claude", "codex"):
+            self.assertFalse((ROOT / "payloads" / agent / "skills" / "agent-wire" / "LICENSE").exists(), "agent-wire skill must stay original, not a licensed copy")
         self.assertIn("Copyright (c) 2026 Garry Tan", (ROOT / "third_party" / "GSTACK_LICENSE").read_text())
         self.assertIn("Copyright (c) 2026 Blake Hurlburt", (ROOT / "LICENSE").read_text())
 

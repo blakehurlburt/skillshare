@@ -35,6 +35,7 @@ Restart Claude Code or Codex after setup.
 | `context` | Save and restore working context |
 | `safety` | Freeze, guard, and unfreeze editing scope |
 | `ios` | SwiftUI device QA, debugging, design review, sync, and cleanup |
+| `agents` | Messaging between Claude Code and Codex sessions via [Agent Wire](https://github.com/kevinmanase/agent-wire) (install that separately) |
 | `field-notes` | Narrow troubleshooting playbooks learned from real projects |
 | `profile` | Optional solo-developer preferences for AGENTS.md or CLAUDE.md |
 

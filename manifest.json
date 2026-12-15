@@ -45,6 +45,12 @@
       "runtime": true,
       "build_helpers": false
     },
+    "agents": {
+      "description": "Message other Claude Code and Codex sessions through Agent Wire (needs agent-wire installed separately)",
+      "skills": ["agent-wire"],
+      "runtime": false,
+      "build_helpers": false
+    },
     "field-notes": {
       "description": "Narrow troubleshooting playbooks extracted from real projects",
       "skills": [
@@ -88,7 +94,8 @@
     "ios-clean": {"source": "bundled", "agents": ["claude", "codex"]},
     "apply-patch-workspace-root-paths": {"source": "bundled", "agents": ["claude", "codex"]},
     "ntfy-unicode-headers": {"source": "bundled", "agents": ["claude", "codex"]},
-    "virtiofs-mutable-state-safety": {"source": "bundled", "agents": ["claude", "codex"]}
+    "virtiofs-mutable-state-safety": {"source": "bundled", "agents": ["claude", "codex"]},
+    "agent-wire": {"source": "bundled", "agents": ["claude", "codex"]}
   },
   "external_dependencies": {
     "vibesec": {
